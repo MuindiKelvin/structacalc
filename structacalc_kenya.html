@@ -1,0 +1,2295 @@
+<!DOCTYPE html>
+<!--
+  StructaCalc Kenya — Structural Engineering Material Calculator
+  © 2026 MuindiKelvin. All rights reserved.
+  Developed by: Muindi Kelvin
+  Portfolio:    https://muindikelvin.github.io
+  Standards:    BS 8110 / NCA Kenya / EC2
+  Version:      3.0 — Live Structural Sketches
+  Unauthorised reproduction, distribution or commercial use
+  of this software without express permission is prohibited.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StructaCalc Kenya — Engineering Calculator · by MuindiKelvin</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Bebas+Neue&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#f2ede8;--ink2:#fffefb;--ink3:#f7f4ef;
+  --amber:#c4621a;--teal:#0e7b6e;--steel:#2e6fa8;
+  --border:rgba(0,0,0,0.09);--border2:rgba(0,0,0,0.15);
+  --text:#1a1714;--text2:#6b6358;--text3:#a09688;
+  --mono:'JetBrains Mono',monospace;
+  --display:'Bebas Neue',sans-serif;
+  --sans:'Space Grotesk',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--ink);color:var(--text);font-family:var(--sans);overflow-x:hidden;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");opacity:.018;pointer-events:none;z-index:0}
+body::after{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(196,98,26,0.05) 1px,transparent 1px),linear-gradient(90deg,rgba(196,98,26,0.05) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:0 28px 120px}
+/* NAV */
+header{padding:44px 0 0;margin-bottom:64px}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:56px;flex-wrap:wrap;gap:12px}
+.logo-mark{font-family:var(--display);font-size:32px;letter-spacing:2px;color:var(--text);line-height:1}
+.logo-mark span{color:var(--amber)}
+.logo-sub{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-left:4px}
+.nav-pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{font-family:var(--mono);font-size:10px;padding:5px 10px;border:1px solid var(--border2);border-radius:2px;color:var(--text2);letter-spacing:1px}
+.pill.live{border-color:rgba(14,123,110,0.45);color:var(--teal);position:relative;padding-left:18px}
+.pill.live::before{content:'';position:absolute;left:8px;top:50%;transform:translateY(-50%);width:5px;height:5px;background:var(--teal);border-radius:50%;animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:translateY(-50%) scale(1)}50%{opacity:.4;transform:translateY(-50%) scale(.8)}}
+/* HERO */
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:end;margin-bottom:72px}
+@media(max-width:768px){.hero{grid-template-columns:1fr}.hero-right{display:none}}
+.hero-label{font-family:var(--mono);font-size:11px;color:var(--amber);letter-spacing:3px;text-transform:uppercase;margin-bottom:20px;display:flex;align-items:center;gap:10px}
+.hero-label::before{content:'';width:24px;height:1px;background:var(--amber)}
+.hero-title{font-family:var(--display);font-size:clamp(68px,9vw,116px);line-height:.9;letter-spacing:3px;color:var(--text);margin-bottom:24px}
+.hero-title .line2{color:var(--amber);display:block}
+.hero-desc{font-size:14px;color:var(--text2);line-height:1.8;max-width:400px;margin-bottom:32px}
+.hero-stats{display:flex;gap:28px}
+.stat{border-left:2px solid var(--amber);padding-left:14px}
+.stat-n{font-family:var(--display);font-size:32px;color:var(--amber);line-height:1}
+.stat-l{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+.hero-right{position:relative;height:260px}
+.blueprint{width:100%;height:100%;opacity:.28}
+/* TICKER */
+.ticker-wrap{background:var(--ink3);border:1px solid var(--border);border-radius:4px;padding:0;margin-bottom:56px;overflow:hidden}
+.ticker-label{display:inline-block;background:var(--amber);color:#fff;font-family:var(--display);font-size:14px;letter-spacing:1px;padding:10px 16px;vertical-align:middle}
+.ticker-scroll{display:inline-flex;overflow:hidden;width:calc(100% - 110px);vertical-align:middle}
+.ticker-inner{display:flex;gap:32px;animation:ticker 28s linear infinite;white-space:nowrap;padding:10px 0}
+@keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.tick-item{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;color:var(--text2)}
+.tick-item .n{color:var(--text3)}.tick-item .v{color:var(--text);font-weight:500}
+/* SEC HEADER */
+.sec-hd{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:12px}
+.sec-title{font-family:var(--display);font-size:44px;letter-spacing:2px;color:var(--text);line-height:1}
+.sec-title span{color:var(--amber)}
+.sec-tag{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:2px}
+/* PRICE GRID */
+.price-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:4px;overflow:hidden;margin-bottom:60px}
+.pc{background:var(--ink2);padding:16px 18px;transition:background .2s}
+.pc:hover{background:var(--ink3)}
+.pc-icon{font-size:18px;margin-bottom:9px;display:block}
+.pc-name{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:5px}
+.pc-row{display:flex}
+.pc-pre{font-family:var(--mono);font-size:11px;color:var(--text3);padding:6px 8px;background:var(--ink3);border:1px solid var(--border);border-right:none;border-radius:2px 0 0 2px}
+.pc-row input{flex:1;background:#fff;border:1px solid var(--border);border-radius:0 2px 2px 0;padding:6px 9px;color:var(--text);font-family:var(--mono);font-size:13px;outline:none;min-width:0}
+.pc-row input:focus{border-color:var(--amber)}
+.pc-unit{font-family:var(--mono);font-size:9px;color:var(--text3);margin-top:4px}
+/* STRUCT TABS */
+.struct-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:4px;overflow:hidden;margin-bottom:2px}
+@media(max-width:900px){.struct-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:480px){.struct-grid{grid-template-columns:repeat(2,1fr)}}
+.sb{background:var(--ink2);padding:18px 14px;cursor:pointer;border:none;color:var(--text2);font-family:var(--sans);font-size:13px;text-align:center;transition:all .2s;position:relative;overflow:hidden}
+.sb::after{content:'';position:absolute;bottom:0;left:0;right:0;height:0;background:var(--amber);transition:height .2s}
+.sb.active{background:rgba(196,98,26,0.07);color:var(--amber)}
+.sb.active::after{height:2px}
+.sb:hover{background:var(--ink3)}
+.sb-icon{font-size:22px;display:block;margin-bottom:7px;transition:transform .2s}
+.sb:hover .sb-icon{transform:scale(1.15)}
+.sb-label{font-size:12px;font-weight:500;letter-spacing:.5px}
+/* PANELS */
+.panel{display:none}
+.panel.active{display:block;animation:su .32s cubic-bezier(0.16,1,0.3,1)}
+@keyframes su{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+/* LAYOUT */
+.calc-layout{display:grid;grid-template-columns:1fr 360px;gap:24px;margin-top:2px}
+@media(max-width:1000px){.calc-layout{grid-template-columns:1fr}}
+/* CARD */
+.card{background:var(--ink2);border:1px solid var(--border);border-radius:4px;padding:26px}
+.card-title{font-family:var(--mono);font-size:10px;color:var(--amber);letter-spacing:3px;text-transform:uppercase;margin-bottom:20px;display:flex;align-items:center;gap:10px}
+.card-title::after{content:'';flex:1;height:1px;background:var(--border)}
+/* FIELDS */
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:14px;margin-bottom:18px}
+.field{display:flex;flex-direction:column;gap:5px}
+.fl{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase}
+.fi{background:var(--ink3);border:1px solid var(--border);border-radius:3px;padding:9px 12px;color:var(--text);font-family:var(--mono);font-size:13px;outline:none;width:100%}
+.fi:focus{border-color:var(--amber);background:#fff}
+.fi-wrap{display:flex}
+.fi-wrap .fi{border-radius:3px 0 0 3px;border-right:none}
+.fi-u{background:var(--ink3);border:1px solid var(--border);border-radius:0 3px 3px 0;padding:0 10px;font-family:var(--mono);font-size:11px;color:var(--text3);display:flex;align-items:center;white-space:nowrap}
+.fhint{font-family:var(--mono);font-size:9px;color:var(--text3);margin-top:2px}
+/* MIX */
+.mix-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+.mc{background:var(--ink3);border:1px solid var(--border);border-radius:3px;padding:12px;cursor:pointer;transition:all .18s;text-align:center}
+.mc:hover{border-color:var(--text3)}
+.mc.active{background:rgba(196,98,26,0.09);border-color:var(--amber)}
+.mc-r{font-family:var(--display);font-size:24px;letter-spacing:1px;color:var(--text);line-height:1;margin-bottom:3px}
+.mc.active .mc-r{color:var(--amber)}
+.mc-d{font-family:var(--mono);font-size:9px;color:var(--text3)}
+/* BUTTONS */
+.calc-btn{width:100%;padding:15px;background:var(--amber);color:#fff;font-family:var(--display);font-size:22px;letter-spacing:3px;border:none;border-radius:3px;cursor:pointer;transition:all .2s;margin-top:4px}
+.calc-btn:hover{background:#b55516;transform:translateY(-2px);box-shadow:0 8px 28px rgba(196,98,26,.25)}
+.calc-btn:active{transform:translateY(0)}
+.reset-btn{width:100%;padding:8px;background:transparent;border:1px solid var(--border);border-radius:3px;color:var(--text3);font-family:var(--mono);font-size:11px;cursor:pointer;transition:all .2s;margin-top:7px;letter-spacing:1px}
+.reset-btn:hover{border-color:var(--text2);color:var(--text2)}
+/* SIDEBAR */
+.sc{background:var(--ink2);border:1px solid var(--border);border-radius:4px;padding:22px;margin-bottom:18px}
+.st{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-bottom:14px}
+.fr{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:11px}
+.fr:last-child{border-bottom:none}
+.fk{color:var(--text2);flex:1;line-height:1.5}
+.fv{color:var(--teal);font-weight:500;text-align:right;white-space:nowrap}
+/* SKETCH PANEL */
+.sketch-wrap{background:var(--ink2);border:1px solid var(--border);border-radius:4px;overflow:hidden;margin-bottom:26px;display:none}
+.sketch-header{background:var(--ink3);border-bottom:1px solid var(--border);padding:12px 18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.sketch-lbl{font-family:var(--mono);font-size:10px;color:var(--amber);letter-spacing:3px;text-transform:uppercase}
+.sketch-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.stab{font-family:var(--mono);font-size:10px;padding:5px 12px;background:transparent;border:1px solid var(--border2);border-radius:2px;color:var(--text2);cursor:pointer;transition:all .15s;letter-spacing:.5px}
+.stab:hover{border-color:var(--amber);color:var(--amber)}
+.stab.active{background:var(--amber);color:#fff;border-color:var(--amber)}
+.sketch-canvas{padding:0;background:#fff;min-height:480px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.sketch-canvas.svg-mode{padding:28px}
+.sketch-canvas svg{max-width:100%;height:auto;display:block}
+.sketch-canvas canvas{display:block;width:100%!important;height:480px!important;cursor:grab}
+.sketch-canvas canvas:active{cursor:grabbing}
+.canvas-hint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(26,23,20,0.62);color:#fff;font-family:var(--mono);font-size:10px;padding:5px 12px;border-radius:2px;pointer-events:none;letter-spacing:.5px;white-space:nowrap;animation:fadeout 3.5s ease-out forwards}
+@keyframes fadeout{0%{opacity:1}70%{opacity:1}100%{opacity:0}}.sketch-legend{padding:12px 18px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:14px;background:var(--ink3)}
+.li{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;color:var(--text2)}
+.ls{width:22px;height:3px;border-radius:1px;flex-shrink:0}
+/* RESULTS */
+.results-section{display:none;margin-top:44px}
+.results-section.show{display:block;animation:su .38s cubic-bezier(0.16,1,0.3,1)}
+.res-banner{background:var(--ink2);border:1px solid rgba(196,98,26,.25);border-left:3px solid var(--amber);border-radius:4px;padding:32px;margin-bottom:26px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
+@media(max-width:600px){.res-banner{grid-template-columns:1fr}}
+.res-lbl{font-family:var(--mono);font-size:10px;color:var(--amber);letter-spacing:3px;text-transform:uppercase;margin-bottom:7px}
+.res-total{font-family:var(--display);font-size:68px;line-height:1;color:var(--amber);letter-spacing:2px}
+.res-note{font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:7px}
+.res-bk{display:flex;flex-direction:column;gap:5px;text-align:right}
+.rbi{font-family:var(--mono);font-size:11px;color:var(--text2)}
+.rbi span{color:var(--text3)}
+/* MAT GRID */
+.mat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:4px;overflow:hidden;margin-bottom:26px}
+.mat-cell{background:var(--ink2);padding:18px;position:relative;overflow:hidden;transition:background .15s}
+.mat-cell:hover{background:var(--ink3)}
+.mat-cell::before{content:'';position:absolute;top:0;left:0;width:2px;height:100%;background:var(--ma,var(--amber))}
+.mat-icon{font-size:18px;margin-bottom:10px;display:block;opacity:.75}
+.mat-name{font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:7px}
+.mat-qty{font-family:var(--display);font-size:34px;line-height:1;color:var(--text);letter-spacing:1px;margin-bottom:2px}
+.mat-unit{font-family:var(--mono);font-size:10px;color:var(--text3);margin-bottom:9px}
+.mat-cost{font-family:var(--mono);font-size:13px;color:var(--ma,var(--amber));font-weight:500}
+.mat-rate{font-family:var(--mono);font-size:9px;color:var(--text3);margin-top:2px}
+/* BOQ */
+.bq-wrap{background:var(--ink2);border:1px solid var(--border);border-radius:4px;overflow:hidden;margin-bottom:26px}
+.bq-head{background:var(--ink3);display:grid;grid-template-columns:28px 1fr 90px 65px 110px 110px;border-bottom:1px solid var(--border)}
+.bq-head span,.bq-cell{font-family:var(--mono);font-size:10px;padding:9px 13px;color:var(--text3);letter-spacing:1px;text-transform:uppercase}
+.bq-row{display:grid;grid-template-columns:28px 1fr 90px 65px 110px 110px;border-bottom:1px solid var(--border);transition:background .12s}
+.bq-row:hover{background:var(--ink3)}
+.bq-row:last-child{border-bottom:none}
+.bq-cell{color:var(--text2);font-size:11px;text-transform:none;letter-spacing:0}
+.bq-cell.amt{color:var(--amber)}
+.bq-row.tot{background:rgba(196,98,26,0.05);border-top:1px solid rgba(196,98,26,.18)}
+.bq-row.tot .bq-cell{color:var(--amber);font-weight:600}
+@media(max-width:780px){.bq-head,.bq-row{grid-template-columns:1fr 90px}.bq-head span:nth-child(n+2):nth-child(-n+5),.bq-cell:nth-child(n+2):nth-child(-n+5){display:none}}
+/* FORMULA CARDS */
+.fc{background:var(--ink2);border:1px solid var(--border);border-left:2px solid var(--teal);border-radius:4px;padding:18px;margin-bottom:14px}
+.fc-title{font-family:var(--mono);font-size:9px;color:var(--teal);letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}
+.fc-row{display:flex;justify-content:space-between;align-items:center;gap:14px;background:var(--ink3);padding:6px 9px;margin-bottom:1px;flex-wrap:wrap}
+.fc-k{font-family:var(--mono);font-size:11px;color:var(--text2)}
+.fc-v{font-family:var(--mono);font-size:11px;color:var(--text);font-weight:500;text-align:right}
+/* FOOTER */
+footer{border-top:1px solid var(--border);margin-top:72px;padding:36px 0 28px;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:24px}
+@media(max-width:700px){footer{grid-template-columns:1fr;gap:20px;text-align:center}}
+.fb{font-family:var(--display);font-size:20px;letter-spacing:2px;color:var(--text3)}
+.fb span{color:var(--amber)}
+.fn{font-family:var(--mono);font-size:10px;color:var(--text3);line-height:1.8}
+.footer-dev{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.footer-dev-name{font-family:var(--display);font-size:15px;letter-spacing:2px;color:var(--text2)}
+.footer-dev-name span{color:var(--amber)}
+.footer-dev-link{font-family:var(--mono);font-size:10px;color:var(--teal);text-decoration:none;letter-spacing:1px;border-bottom:1px solid rgba(14,123,110,0.3);padding-bottom:2px;transition:color .2s,border-color .2s}
+.footer-dev-link:hover{color:var(--amber);border-color:rgba(196,98,26,0.4)}
+.footer-copy{font-family:var(--mono);font-size:9px;color:var(--text3);margin-top:5px;letter-spacing:.5px}
+.corner-tag{position:fixed;bottom:22px;right:22px;background:var(--ink2);border:1px solid var(--border);border-radius:2px;padding:7px 13px;font-family:var(--mono);font-size:10px;color:var(--text3);z-index:100}
+.corner-tag b{color:var(--amber)}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+select.fi option{background:var(--ink2)}
+@media print{body{background:#fff;color:#000}body::before,body::after,.struct-grid,.calc-btn,.reset-btn,.price-grid,.ticker-wrap,.hero{display:none!important}.results-section,.sketch-wrap{display:block!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="nav">
+  <div style="display:flex;align-items:baseline;gap:6px">
+    <span class="logo-mark">STRUCTA<span>CALC</span></span>
+    <span style="font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-left:4px">// Kenya v3.0</span>
+  </div>
+  <div class="nav-pills">
+    <span class="pill live">PRICES LIVE</span>
+    <span class="pill">BS 8110</span>
+    <span class="pill">NCA KE</span>
+    <span class="pill">LIVE SKETCHES</span>
+  </div>
+</div>
+<div class="hero">
+  <div>
+    <div class="hero-label">Engineering Material Calculator</div>
+    <h1 class="hero-title">BUILD<br><span class="line2">SMARTER.</span></h1>
+    <p class="hero-desc">Precise quantities of cement, ballast, sand, steel & more — calculated from first principles, priced at today's Nairobi market rates. Now with live structural sketches.</p>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-n">6</div><div class="stat-l">Structures</div></div>
+      <div class="stat"><div class="stat-n">BS8110</div><div class="stat-l">Standard</div></div>
+      <div class="stat"><div class="stat-n">3</div><div class="stat-l">Sketch views</div></div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <svg class="blueprint" viewBox="0 0 400 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="60" y="180" width="280" height="40" fill="none" stroke="#c4621a" stroke-width="1.5"/>
+      <rect x="80" y="80" width="240" height="100" fill="none" stroke="#c4621a" stroke-width="1.5"/>
+      <rect x="100" y="40" width="200" height="40" fill="none" stroke="#c4621a" stroke-width="1"/>
+      <line x1="80" y1="80" x2="80" y2="220" stroke="#0e7b6e" stroke-width="0.5" stroke-dasharray="4 4"/>
+      <line x1="320" y1="80" x2="320" y2="220" stroke="#0e7b6e" stroke-width="0.5" stroke-dasharray="4 4"/>
+      <line x1="160" y1="80" x2="160" y2="180" stroke="#0e7b6e" stroke-width="0.5" stroke-dasharray="4 4"/>
+      <line x1="240" y1="80" x2="240" y2="180" stroke="#0e7b6e" stroke-width="0.5" stroke-dasharray="4 4"/>
+      <line x1="30" y1="40" x2="30" y2="220" stroke="#c4621a" stroke-width="0.5"/>
+      <line x1="60" y1="240" x2="340" y2="240" stroke="#c4621a" stroke-width="0.5"/>
+      <text x="22" y="135" fill="#c4621a" font-size="9" font-family="monospace" transform="rotate(-90,22,135)">H=10.5m</text>
+      <text x="185" y="255" fill="#c4621a" font-size="9" font-family="monospace" text-anchor="middle">L=24.0m</text>
+      <circle cx="80" cy="80" r="3" fill="#c4621a"/><circle cx="320" cy="80" r="3" fill="#c4621a"/>
+      <circle cx="80" cy="180" r="3" fill="#c4621a"/><circle cx="320" cy="180" r="3" fill="#c4621a"/>
+      <circle cx="160" cy="80" r="3" fill="#0e7b6e"/><circle cx="240" cy="80" r="3" fill="#0e7b6e"/>
+      <text x="200" y="135" fill="#a09688" font-size="8" font-family="monospace" text-anchor="middle">STRUCTURAL ELEVATION</text>
+    </svg>
+  </div>
+</div>
+</header>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <span class="ticker-label">MARKET</span>
+  <div class="ticker-scroll"><div class="ticker-inner" id="tick"></div></div>
+</div>
+
+<!-- PRICES -->
+<div class="sec-hd">
+  <div><div class="sec-title">MARKET <span>RATES</span></div><div class="sec-tag">// Edit to match your supplier</div></div>
+</div>
+<div class="price-grid" id="price-grid"></div>
+
+<!-- STRUCTURE SELECTOR -->
+<div class="sec-hd">
+  <div><div class="sec-title">SELECT <span>STRUCTURE</span></div><div class="sec-tag">// Choose element to calculate</div></div>
+</div>
+<div class="struct-grid">
+  <button class="sb active" onclick="switchTab('foundation',this)"><span class="sb-icon">🏗️</span><span class="sb-label">Foundation</span></button>
+  <button class="sb" onclick="switchTab('column',this)"><span class="sb-icon">🧱</span><span class="sb-label">Columns</span></button>
+  <button class="sb" onclick="switchTab('slab',this)"><span class="sb-icon">⬛</span><span class="sb-label">Slab</span></button>
+  <button class="sb" onclick="switchTab('beam',this)"><span class="sb-icon">📐</span><span class="sb-label">Beams</span></button>
+  <button class="sb" onclick="switchTab('wall',this)"><span class="sb-icon">🧱</span><span class="sb-label">Wall</span></button>
+  <button class="sb" onclick="switchTab('fullhouse',this)"><span class="sb-icon">🏠</span><span class="sb-label">Full House</span></button>
+</div>
+
+<!-- FOUNDATION PANEL -->
+<div class="panel active" id="panel-foundation">
+ <div class="calc-layout">
+  <div>
+   <div class="card">
+    <div class="card-title">Foundation Parameters</div>
+    <div class="fg">
+      <div class="field"><label class="fl">Foundation Type</label><select class="fi" id="fnd-type" onchange="fndTypeUI()"><option value="strip">Strip Foundation</option><option value="pad">Pad Footing</option><option value="raft">Raft Foundation</option></select></div>
+      <div class="field" id="ff-L"><label class="fl">Length (L)</label><div class="fi-wrap"><input class="fi" type="number" id="fnd-L" value="10" step="0.1" min="0.1"><span class="fi-u">m</span></div></div>
+      <div class="field"><label class="fl">Width (W)</label><div class="fi-wrap"><input class="fi" type="number" id="fnd-W" value="0.6" step="0.05" min="0.1"><span class="fi-u">m</span></div></div>
+      <div class="field"><label class="fl">Depth (D)</label><div class="fi-wrap"><input class="fi" type="number" id="fnd-D" value="0.3" step="0.05" min="0.1"><span class="fi-u">m</span></div></div>
+      <div class="field" id="ff-runs"><label class="fl">No. of Runs</label><div class="fi-wrap"><input class="fi" type="number" id="fnd-runs" value="4" min="1"><span class="fi-u">runs</span></div></div>
+      <div class="field" id="ff-pads" style="display:none"><label class="fl">No. of Pads</label><div class="fi-wrap"><input class="fi" type="number" id="fnd-pads" value="6" min="1"><span class="fi-u">pads</span></div></div>
+      <div class="field"><label class="fl">Steel Bar ⌀</label><select class="fi" id="fnd-bar"><option value="8">Y8</option><option value="10">Y10</option><option value="12" selected>Y12</option><option value="16">Y16</option></select></div>
+      <div class="field"><label class="fl">Bar Spacing</label><div class="fi-wrap"><input class="fi" type="number" id="fnd-sp" value="200" step="25"><span class="fi-u">mm</span></div></div>
+      <div class="field"><label class="fl">Cover</label><div class="fi-wrap"><input class="fi" type="number" id="fnd-cov" value="50" step="5"><span class="fi-u">mm</span></div></div>
+      <div class="field"><label class="fl">Wastage</label><select class="fi" id="fnd-waste"><option value="1.03">3%</option><option value="1.05" selected>5%</option><option value="1.10">10%</option></select></div>
+    </div>
+    <div class="card-title" style="margin-top:6px">Concrete Mix Ratio</div>
+    <div class="mix-row" id="fnd-mix">
+      <div class="mc active" onclick="pickMix(this,'fnd',1,2,4)"><div class="mc-r">1:2:4</div><div class="mc-d">C20 Foundation</div></div>
+      <div class="mc" onclick="pickMix(this,'fnd',1,1.5,3)"><div class="mc-r">1:1.5:3</div><div class="mc-d">C25 Moderate</div></div>
+      <div class="mc" onclick="pickMix(this,'fnd',1,1,2)"><div class="mc-r">1:1:2</div><div class="mc-d">C30 Heavy</div></div>
+    </div>
+    <button class="calc-btn" onclick="calcFoundation()">CALCULATE</button>
+    <button class="reset-btn" onclick="resetPanel('foundation')">↺ RESET</button>
+   </div>
+  </div>
+  <div>
+   <div class="sc"><div class="st">Formulas Applied</div>
+    <div class="fr"><span class="fk">Dry volume factor</span><span class="fv">× 1.54</span></div>
+    <div class="fr"><span class="fk">Cement density</span><span class="fv">1440 kg/m³</span></div>
+    <div class="fr"><span class="fk">Sand density</span><span class="fv">1600 kg/m³</span></div>
+    <div class="fr"><span class="fk">Ballast density</span><span class="fv">1750 kg/m³</span></div>
+    <div class="fr"><span class="fk">Steel W = D²/162.27</span><span class="fv">kg/m</span></div>
+    <div class="fr"><span class="fk">Lap length = 40 × ⌀</span><span class="fv">NCA KE</span></div>
+    <div class="fr"><span class="fk">Min cover (fnd)</span><span class="fv">50 mm</span></div>
+   </div>
+   <div class="sc"><div class="st">Mix Guide</div>
+    <div class="fr"><span class="fk">1:2:4 → C20</span><span class="fv">Blinding/Foundation</span></div>
+    <div class="fr"><span class="fk">1:1.5:3 → C25</span><span class="fv">Mod. exposure</span></div>
+    <div class="fr"><span class="fk">1:1:2 → C30</span><span class="fv">Heavy / Marine</span></div>
+   </div>
+  </div>
+ </div>
+</div>
+
+<!-- COLUMN PANEL -->
+<div class="panel" id="panel-column">
+ <div class="calc-layout">
+  <div><div class="card">
+    <div class="card-title">Column / Pillar Parameters</div>
+    <div class="fg">
+      <div class="field"><label class="fl">Shape</label><select class="fi" id="col-shape" onchange="colShapeUI()"><option value="rect">Rectangular</option><option value="circular">Circular</option></select></div>
+      <div class="field" id="cf-b"><label class="fl">Width (b)</label><div class="fi-wrap"><input class="fi" type="number" id="col-b" value="0.23" step="0.01"><span class="fi-u">m</span></div></div>
+      <div class="field" id="cf-h"><label class="fl">Depth (h)</label><div class="fi-wrap"><input class="fi" type="number" id="col-h" value="0.23" step="0.01"><span class="fi-u">m</span></div></div>
+      <div class="field" id="cf-dia" style="display:none"><label class="fl">Diameter</label><div class="fi-wrap"><input class="fi" type="number" id="col-dia" value="0.3" step="0.05"><span class="fi-u">m</span></div></div>
+      <div class="field"><label class="fl">Height</label><div class="fi-wrap"><input class="fi" type="number" id="col-H" value="3" step="0.1"><span class="fi-u">m</span></div></div>
+      <div class="field"><label class="fl">No. of Columns</label><div class="fi-wrap"><input class="fi" type="number" id="col-count" value="8" min="1"></div></div>
+      <div class="field"><label class="fl">Main Bar ⌀</label><select class="fi" id="col-mbar"><option value="12">Y12</option><option value="16" selected>Y16</option><option value="20">Y20</option><option value="25">Y25</option></select></div>
+      <div class="field"><label class="fl">No. Main Bars</label><div class="fi-wrap"><input class="fi" type="number" id="col-nm" value="4" min="4"><span class="fi-u">bars</span></div><div class="fhint">Min 4 (BS8110)</div></div>
+      <div class="field"><label class="fl">Link ⌀</label><select class="fi" id="col-lbar"><option value="6">R6</option><option value="8" selected>R8</option><option value="10">R10</option></select></div>
+      <div class="field"><label class="fl">Link Spacing</label><div class="fi-wrap"><input class="fi" type="number" id="col-lsp" value="200" step="25"><span class="fi-u">mm</span></div></div>
+      <div class="field"><label class="fl">Cover</label><div class="fi-wrap"><input class="fi" type="number" id="col-cov" value="25" step="5"><span class="fi-u">mm</span></div></div>
+      <div class="field"><label class="fl">Mix</label><select class="fi" id="col-mix"><option value="1,2,4">1:2:4 C20</option><option value="1,1.5,3" selected>1:1.5:3 C25</option><option value="1,1,2">1:1:2 C30</option></select></div>
+      <div class="field"><label class="fl">Wastage</label><select class="fi" id="col-waste"><option value="1.03">3%</option><option value="1.05" selected>5%</option><option value="1.10">10%</option></select></div>
+    </div>
+    <button class="calc-btn" onclick="calcColumn()">CALCULATE</button>
+    <button class="reset-btn" onclick="resetPanel('column')">↺ RESET</button>
+  </div></div>
+  <div><div class="sc"><div class="st">Column Rules (BS 8110)</div>
+    <div class="fr"><span class="fk">Min main bars</span><span class="fv">4 (rect)</span></div>
+    <div class="fr"><span class="fk">Lap = 40×⌀</span><span class="fv">tension</span></div>
+    <div class="fr"><span class="fk">Stirrup ≤ 12×main⌀</span><span class="fv">spacing</span></div>
+    <div class="fr"><span class="fk">Cover (mild)</span><span class="fv">25 mm</span></div>
+    <div class="fr"><span class="fk">Xsec (rect)</span><span class="fv">b × h</span></div>
+    <div class="fr"><span class="fk">Xsec (circ)</span><span class="fv">π/4 × D²</span></div>
+  </div></div>
+ </div>
+</div>
+
+<!-- SLAB PANEL -->
+<div class="panel" id="panel-slab">
+ <div class="calc-layout">
+  <div><div class="card">
+    <div class="card-title">Slab Parameters</div>
+    <div class="fg">
+      <div class="field"><label class="fl">Slab Type</label><select class="fi" id="slab-type"><option value="solid">Solid RC (Two-way)</option><option value="oneway">One-Way Slab</option></select></div>
+      <div class="field"><label class="fl">Length (Lx)</label><div class="fi-wrap"><input class="fi" type="number" id="slab-Lx" value="5" step="0.1"><span class="fi-u">m</span></div></div>
+      <div class="field"><label class="fl">Width (Ly)</label><div class="fi-wrap"><input class="fi" type="number" id="slab-Ly" value="4" step="0.1"><span class="fi-u">m</span></div></div>
+      <div class="field"><label class="fl">Thickness</label><div class="fi-wrap"><input class="fi" type="number" id="slab-t" value="150" step="25"><span class="fi-u">mm</span></div><div class="fhint">Typ. L/25 – L/30</div></div>
+      <div class="field"><label class="fl">No. of Slabs</label><div class="fi-wrap"><input class="fi" type="number" id="slab-n" value="1" min="1"></div></div>
+      <div class="field"><label class="fl">Main Bar ⌀</label><select class="fi" id="slab-bar"><option value="10">Y10</option><option value="12" selected>Y12</option><option value="16">Y16</option></select></div>
+      <div class="field"><label class="fl">Spacing</label><div class="fi-wrap"><input class="fi" type="number" id="slab-sp" value="150" step="25"><span class="fi-u">mm</span></div></div>
+      <div class="field"><label class="fl">Cover</label><div class="fi-wrap"><input class="fi" type="number" id="slab-cov" value="25" step="5"><span class="fi-u">mm</span></div></div>
+      <div class="field"><label class="fl">Mix</label><select class="fi" id="slab-mix"><option value="1,2,4">1:2:4 C20</option><option value="1,1.5,3" selected>1:1.5:3 C25</option><option value="1,1,2">1:1:2 C30</option></select></div>
+      <div class="field"><label class="fl">Wastage</label><select class="fi" id="slab-waste"><option value="1.03">3%</option><option value="1.05" selected>5%</option><option value="1.10">10%</option></select></div>
+    </div>
+    <button class="calc-btn" onclick="calcSlab()">CALCULATE</button>
+    <button class="reset-btn" onclick="resetPanel('slab')">↺ RESET</button>
+  </div></div>
+  <div><div class="sc"><div class="st">Slab Design (BS 8110)</div>
+    <div class="fr"><span class="fk">Min thickness</span><span class="fv">125 mm</span></div>
+    <div class="fr"><span class="fk">Span/depth ≤</span><span class="fv">26 (one-way)</span></div>
+    <div class="fr"><span class="fk">Max spacing</span><span class="fv">3h or 750mm</span></div>
+    <div class="fr"><span class="fk">Top steel at supports</span><span class="fv">25% span</span></div>
+    <div class="fr"><span class="fk">Cover (internal)</span><span class="fv">25 mm</span></div>
+  </div></div>
+ </div>
+</div>
+
+<!-- BEAM PANEL -->
+<div class="panel" id="panel-beam">
+ <div class="calc-layout">
+  <div><div class="card">
+    <div class="card-title">Beam Parameters</div>
+    <div class="fg">
+      <div class="field"><label class="fl">Width (b)</label><div class="fi-wrap"><input class="fi" type="number" id="bm-b" value="0.23" step="0.01"><span class="fi-u">m</span></div></div>
+      <div class="field"><label class="fl">Overall Depth (h)</label><div class="fi-wrap"><input class="fi" type="number" id="bm-h" value="0.45" step="0.05"><span class="fi-u">m</span></div></div>
+      <div class="field"><label class="fl">Span</label><div class="fi-wrap"><input class="fi" type="number" id="bm-L" value="5" step="0.1"><span class="fi-u">m</span></div></div>
+      <div class="field"><label class="fl">No. of Beams</label><div class="fi-wrap"><input class="fi" type="number" id="bm-n" value="4" min="1"></div></div>
+      <div class="field"><label class="fl">Bottom Bar ⌀</label><select class="fi" id="bm-bbar"><option value="12">Y12</option><option value="16" selected>Y16</option><option value="20">Y20</option><option value="25">Y25</option></select></div>
+      <div class="field"><label class="fl">No. Bottom Bars</label><div class="fi-wrap"><input class="fi" type="number" id="bm-nb" value="3" min="2"></div></div>
+      <div class="field"><label class="fl">Top Bar ⌀</label><select class="fi" id="bm-tbar"><option value="10">Y10</option><option value="12" selected>Y12</option><option value="16">Y16</option></select></div>
+      <div class="field"><label class="fl">No. Top Bars</label><div class="fi-wrap"><input class="fi" type="number" id="bm-nt" value="2" min="2"></div></div>
+      <div class="field"><label class="fl">Link ⌀</label><select class="fi" id="bm-lbar"><option value="8" selected>R8</option><option value="10">R10</option></select></div>
+      <div class="field"><label class="fl">Link Spacing</label><div class="fi-wrap"><input class="fi" type="number" id="bm-lsp" value="175" step="25"><span class="fi-u">mm</span></div></div>
+      <div class="field"><label class="fl">Cover</label><div class="fi-wrap"><input class="fi" type="number" id="bm-cov" value="25" step="5"><span class="fi-u">mm</span></div></div>
+      <div class="field"><label class="fl">Mix</label><select class="fi" id="bm-mix"><option value="1,2,4">1:2:4 C20</option><option value="1,1.5,3" selected>1:1.5:3 C25</option><option value="1,1,2">1:1:2 C30</option></select></div>
+      <div class="field"><label class="fl">Wastage</label><select class="fi" id="bm-waste"><option value="1.03">3%</option><option value="1.05" selected>5%</option><option value="1.10">10%</option></select></div>
+    </div>
+    <button class="calc-btn" onclick="calcBeam()">CALCULATE</button>
+    <button class="reset-btn" onclick="resetPanel('beam')">↺ RESET</button>
+  </div></div>
+  <div><div class="sc"><div class="st">Beam Design (BS 8110)</div>
+    <div class="fr"><span class="fk">d = h – c – ⌀link – ⌀main/2</span><span class="fv">eff.depth</span></div>
+    <div class="fr"><span class="fk">Span/d ≤ 20</span><span class="fv">simply supported</span></div>
+    <div class="fr"><span class="fk">Lap = 40×⌀</span><span class="fv">tension</span></div>
+    <div class="fr"><span class="fk">Link perim</span><span class="fv">2[(b-2c)+(h-2c)]</span></div>
+    <div class="fr"><span class="fk">Cover</span><span class="fv">25 mm internal</span></div>
+  </div></div>
+ </div>
+</div>
+
+<!-- WALL PANEL -->
+<div class="panel" id="panel-wall">
+ <div class="calc-layout">
+  <div><div class="card">
+    <div class="card-title">Wall Parameters</div>
+    <div class="fg">
+      <div class="field"><label class="fl">Wall Type</label><select class="fi" id="wall-type"><option value="block">Hollow Blocks (400×200×200mm)</option><option value="solid">Solid Blocks (400×200×200mm)</option><option value="stone">Machine-Cut Stone (225×75mm)</option><option value="ndarugo">Ndarugo Stone (9"×9")</option></select></div>
+      <div class="field"><label class="fl">Wall Length</label><div class="fi-wrap"><input class="fi" type="number" id="wall-L" value="20" step="0.5"><span class="fi-u">m</span></div></div>
+      <div class="field"><label class="fl">Wall Height</label><div class="fi-wrap"><input class="fi" type="number" id="wall-H" value="3" step="0.1"><span class="fi-u">m</span></div></div>
+      <div class="field"><label class="fl">No. Openings</label><div class="fi-wrap"><input class="fi" type="number" id="wall-nop" value="3" min="0"></div></div>
+      <div class="field"><label class="fl">Opening Width (avg)</label><div class="fi-wrap"><input class="fi" type="number" id="wall-ow" value="1" step="0.1"><span class="fi-u">m</span></div></div>
+      <div class="field"><label class="fl">Opening Height (avg)</label><div class="fi-wrap"><input class="fi" type="number" id="wall-oh" value="2" step="0.1"><span class="fi-u">m</span></div></div>
+      <div class="field"><label class="fl">Plaster</label><select class="fi" id="wall-plaster"><option value="1">Both Sides</option><option value="0.5">One Side</option><option value="0">No Plaster</option></select></div>
+      <div class="field"><label class="fl">Mortar Mix</label><select class="fi" id="wall-mortar"><option value="1,6">1:6 General</option><option value="1,4" selected>1:4 Load-bearing</option><option value="1,3">1:3 Below DPC</option></select></div>
+      <div class="field"><label class="fl">Wastage</label><select class="fi" id="wall-waste"><option value="1.05" selected>5%</option><option value="1.10">10%</option><option value="1.15">15%</option></select></div>
+    </div>
+    <button class="calc-btn" onclick="calcWall()">CALCULATE</button>
+    <button class="reset-btn" onclick="resetPanel('wall')">↺ RESET</button>
+  </div></div>
+  <div><div class="sc"><div class="st">Masonry Reference</div>
+    <div class="fr"><span class="fk">Hollow blocks/m²</span><span class="fv">~12.5</span></div>
+    <div class="fr"><span class="fk">M/cut stone/m²</span><span class="fv">~55</span></div>
+    <div class="fr"><span class="fk">Joint thickness</span><span class="fv">10 mm</span></div>
+    <div class="fr"><span class="fk">Plaster thickness</span><span class="fv">15 mm</span></div>
+    <div class="fr"><span class="fk">Below DPC mix</span><span class="fv">1:3 cement:sand</span></div>
+  </div></div>
+ </div>
+</div>
+
+<!-- FULL HOUSE PANEL -->
+<div class="panel" id="panel-fullhouse">
+ <div class="calc-layout">
+  <div><div class="card">
+    <div class="card-title">Full House Estimate</div>
+    <div class="fg">
+      <div class="field"><label class="fl">House Type</label><select class="fi" id="fh-type"><option value="1br">1 Bedroom</option><option value="2br" selected>2 Bedrooms</option><option value="3br">3 Bedrooms</option><option value="4br">4 Bedrooms</option></select></div>
+      <div class="field"><label class="fl">Overall Length</label><div class="fi-wrap"><input class="fi" type="number" id="fh-L" value="12" step="0.5"><span class="fi-u">m</span></div></div>
+      <div class="field"><label class="fl">Overall Width</label><div class="fi-wrap"><input class="fi" type="number" id="fh-W" value="8" step="0.5"><span class="fi-u">m</span></div></div>
+      <div class="field"><label class="fl">No. Storeys</label><select class="fi" id="fh-storeys"><option value="1" selected>1 Storey</option><option value="2">2 Storeys</option><option value="3">3 Storeys</option></select></div>
+      <div class="field"><label class="fl">Floor Height</label><div class="fi-wrap"><input class="fi" type="number" id="fh-H" value="3" step="0.1"><span class="fi-u">m</span></div></div>
+      <div class="field"><label class="fl">Roof Type</label><select class="fi" id="fh-roof"><option value="hip">Hip Roof (IBR)</option><option value="gable" selected>Gable Roof (IBR)</option><option value="flat">Flat RC Slab</option></select></div>
+      <div class="field"><label class="fl">Wall Type</label><select class="fi" id="fh-wall"><option value="block" selected>Hollow Blocks</option><option value="stone">Machine-Cut Stone</option></select></div>
+      <div class="field"><label class="fl">Finish Level</label><select class="fi" id="fh-finish"><option value="basic">Basic</option><option value="mid" selected>Mid-range</option><option value="high">High-end</option></select></div>
+    </div>
+    <button class="calc-btn" onclick="calcFullHouse()">CALCULATE FULL HOUSE</button>
+    <button class="reset-btn" onclick="resetPanel('fullhouse')">↺ RESET</button>
+  </div></div>
+  <div><div class="sc"><div class="st">Rules of Thumb</div>
+    <div class="fr"><span class="fk">Concrete (struct)</span><span class="fv">~0.12m³/m²</span></div>
+    <div class="fr"><span class="fk">Steel</span><span class="fv">~80 kg/m³ conc.</span></div>
+    <div class="fr"><span class="fk">Labour</span><span class="fv">~40–50% materials</span></div>
+    <div class="fr"><span class="fk">Prof. fees</span><span class="fv">4–7% total</span></div>
+    <div class="fr"><span class="fk">Contingency</span><span class="fv">10–15%</span></div>
+    <div class="fr"><span class="fk">VAT</span><span class="fv">16%</span></div>
+  </div></div>
+ </div>
+</div>
+
+<!-- RESULTS -->
+<div class="results-section" id="results">
+  <div class="sec-hd" style="margin-top:14px">
+    <div><div class="sec-title" id="res-heading">RESULTS</div><div class="sec-tag" id="res-sub"></div></div>
+    <div style="display:flex;gap:8px">
+      <button class="reset-btn" style="width:auto;padding:8px 16px;margin:0" onclick="window.print()">🖨 PRINT</button>
+      <button class="reset-btn" style="width:auto;padding:8px 16px;margin:0" onclick="closeResults()">✕ CLOSE</button>
+    </div>
+  </div>
+  <div class="res-banner">
+    <div>
+      <div class="res-lbl">Total Estimated Cost</div>
+      <div class="res-total" id="res-total">KSh 0</div>
+      <div class="res-note">Materials only · Excl. labour, transport & 16% VAT</div>
+    </div>
+    <div class="res-bk" id="res-bk"></div>
+  </div>
+
+  <!-- SKETCH PANEL -->
+  <div class="sketch-wrap" id="sketch-wrap">
+    <div class="sketch-header">
+      <span class="sketch-lbl">STRUCTURAL SKETCH</span>
+      <div class="sketch-tabs">
+        <button class="stab active" id="stab-plan" onclick="switchSketchView('plan',this)">Plan View</button>
+        <button class="stab" id="stab-section" onclick="switchSketchView('section',this)">Section</button>
+        <button class="stab" id="stab-iso" onclick="switchSketchView('iso',this)">3D Interactive</button>
+        <button class="reset-btn" style="width:auto;padding:5px 13px;margin:0" onclick="dlSketch()">⬇ Export</button>
+      </div>
+    </div>
+    <div class="sketch-canvas" id="sketch-canvas"></div>
+    <div class="sketch-legend" id="sketch-legend"></div>
+  </div>
+
+  <div class="mat-grid" id="res-mats"></div>
+  <div class="bq-wrap">
+    <div class="bq-head"><span>#</span><span>Description</span><span>Qty</span><span>Unit</span><span>Rate (KSh)</span><span>Total (KSh)</span></div>
+    <div id="bq-rows"></div>
+  </div>
+  <div id="res-formulas"></div>
+</div>
+
+</div><!-- /wrap -->
+<div class="corner-tag">STRUCTA<b>CALC</b> · KE</div>
+<footer class="wrap" style="padding-bottom:48px">
+  <div>
+    <div class="fb">STRUCTA<span>CALC</span> KENYA</div>
+    <div class="fn" style="margin-top:10px">
+      Prices: Nairobi market 2026 · BS 8110 / NCA Kenya<br>
+      Estimates only — verify with a licensed structural engineer
+    </div>
+    <div class="footer-copy" style="margin-top:10px">© 2026 StructaCalc Kenya. All rights reserved.<br>Unauthorised reproduction or distribution is prohibited.</div>
+  </div>
+
+  <div class="footer-dev">
+    <div style="font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-bottom:4px">Developed by</div>
+    <div class="footer-dev-name">MUINDI<span>KELVIN</span></div>
+    <a class="footer-dev-link" href="https://muindikelvin.github.io" target="_blank" rel="noopener">muindikelvin.github.io ↗</a>
+    <div class="footer-copy" style="margin-top:6px">Structural Engineering &amp; Software</div>
+  </div>
+
+  <div style="text-align:right">
+    <div class="fn">
+      Built with precision for Kenyan engineers<br>
+      Standards: BS 8110 · NCA Kenya · EC2<br>
+      <span style="color:var(--amber)">v3.0</span> — Live Structural Sketches
+    </div>
+    <div class="footer-copy" style="margin-top:10px;text-align:right">
+      This tool is provided for estimating purposes only.<br>
+      Always engage a licensed structural engineer<br>
+      for final design and certification.
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ════════════════════════════════════════════════════════════════
+const P={
+  cement:  {p:780,    u:'per 50kg bag', i:'🏗️', l:'Cement (50kg bag)',   a:'#c4621a'},
+  sand:    {p:2500,   u:'per tonne',    i:'🟡', l:'River Sand',          a:'#b08020'},
+  ballast: {p:2800,   u:'per tonne',    i:'🪨', l:'Ballast (20mm)',      a:'#7090a0'},
+  steel:   {p:150000, u:'per tonne',    i:'🔩', l:'Rebar Steel',         a:'#2e6fa8'},
+  blocks:  {p:65,     u:'per block',    i:'🧱', l:'Hollow Block',        a:'#8b6040'},
+  stone:   {p:25,     u:'per piece',    i:'🪨', l:'Machine-Cut Stone',   a:'#707060'},
+  mabati:  {p:850,    u:'per sheet',    i:'🏠', l:'Mabati Sheet (IBR)',  a:'#308060'},
+  timber:  {p:1500,   u:'per rm',       i:'🪵', l:'Roof Timber 4"×2"',  a:'#905030'},
+  fwork:   {p:800,    u:'per m²',       i:'🪚', l:'Formwork',            a:'#a06020'},
+};
+
+function buildPrices(){
+  const g=document.getElementById('price-grid');
+  Object.entries(P).forEach(([k,v])=>{
+    g.innerHTML+=`<div class="pc"><span class="pc-icon">${v.i}</span><div class="pc-name">${v.l}</div>
+    <div class="pc-row"><span class="pc-pre">KSh</span><input type="number" value="${v.p}" min="1" onchange="P['${k}'].p=+this.value;buildTicker()"></div>
+    <div class="pc-unit">${v.u}</div></div>`;
+  });
+}
+buildPrices();
+
+function buildTicker(){
+  const items=Object.values(P).map(v=>`<div class="tick-item"><span class="n">${v.l.toUpperCase()}</span><span class="v">KSh ${v.p.toLocaleString()}</span><span class="n">${v.u}</span></div>`).join('');
+  document.getElementById('tick').innerHTML=items+items;
+}
+buildTicker();
+
+// ════════════════════════════════════════════════════════════════
+// ENGINEERING CONSTANTS & HELPERS
+// ════════════════════════════════════════════════════════════════
+const DRY=1.54,CBD=1440,SBD=1600,BBD=1750;
+const MIX={fnd:{c:1,s:2,b:4}};
+
+function pickMix(el,pan,c,s,b){
+  el.closest('.mix-row').querySelectorAll('.mc').forEach(e=>e.classList.remove('active'));
+  el.classList.add('active'); MIX[pan]={c,s,b};
+}
+function pm(str){const p=str.split(',').map(Number);return{c:p[0],s:p[1],b:p[2]};}
+function bags(v,c,s,b,w){return Math.ceil((v*DRY*(c/(c+s+b))*CBD/50)*w);}
+function sandT(v,c,s,b,w){return(v*DRY*(s/(c+s+b))*SBD/1000)*w;}
+function ballT(v,c,s,b,w){return(v*DRY*(b/(c+s+b))*BBD/1000)*w;}
+function stKg(d,l){return(d*d/162.27)*l;}
+function n(v,d=0){return parseFloat(v.toFixed(d)).toLocaleString('en-KE',{minimumFractionDigits:d,maximumFractionDigits:d});}
+function ksh(v){return'KSh '+Math.round(v).toLocaleString('en-KE');}
+
+// ════════════════════════════════════════════════════════════════
+// RENDER RESULTS
+// ════════════════════════════════════════════════════════════════
+function renderResults(heading,sub,mats,boq,fmls,sketchData){
+  document.getElementById('res-heading').innerHTML=heading;
+  document.getElementById('res-sub').textContent='// '+sub;
+  let total=0; boq.forEach(r=>total+=r.total);
+  document.getElementById('res-total').textContent=ksh(total);
+  const cats={};boq.forEach(r=>{if(!cats[r.cat])cats[r.cat]=0;cats[r.cat]+=r.total;});
+  document.getElementById('res-bk').innerHTML=Object.entries(cats).map(([k,v])=>`<div class="rbi"><span>${k}</span> ${ksh(v)}</div>`).join('');
+  document.getElementById('res-mats').innerHTML=mats.map(m=>`
+    <div class="mat-cell" style="--ma:${m.a||'#c4621a'}">
+      <span class="mat-icon">${m.i||'📦'}</span>
+      <div class="mat-name">${m.nm}</div>
+      <div class="mat-qty">${n(m.qty,m.dp||0)}</div>
+      <div class="mat-unit">${m.unit}</div>
+      <div class="mat-cost">${ksh(m.cost)}</div>
+      <div class="mat-rate">@ ${ksh(m.rate)} ${m.ru||''}</div>
+    </div>`).join('');
+  document.getElementById('bq-rows').innerHTML=boq.map((r,i)=>`
+    <div class="bq-row"><div class="bq-cell" style="color:var(--text3)">${i+1}</div>
+    <div class="bq-cell">${r.item}</div><div class="bq-cell">${n(r.qty,r.dp||0)}</div>
+    <div class="bq-cell" style="color:var(--text3)">${r.unit}</div>
+    <div class="bq-cell amt">${ksh(r.rate)}</div><div class="bq-cell amt">${ksh(r.total)}</div></div>`).join('')+
+    `<div class="bq-row tot"><div class="bq-cell"></div><div class="bq-cell">TOTAL MATERIALS</div>
+    <div class="bq-cell"></div><div class="bq-cell"></div><div class="bq-cell"></div>
+    <div class="bq-cell">${ksh(total)}</div></div>`;
+  document.getElementById('res-formulas').innerHTML=fmls.map(f=>`
+    <div class="fc"><div class="fc-title">${f.title}</div>
+    ${f.items.map(it=>`<div class="fc-row"><span class="fc-k">${it.k}</span><span class="fc-v">${it.v}</span></div>`).join('')}
+    </div>`).join('');
+
+  // Show sketch
+  const sw=document.getElementById('sketch-wrap');
+  sw.style.display='block';
+  document.querySelectorAll('.stab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('stab-plan').classList.add('active');
+  SKETCH.data=sketchData; SKETCH.view='plan';
+  drawSketch();
+
+  const rs=document.getElementById('results');
+  rs.classList.add('show');
+  setTimeout(()=>rs.scrollIntoView({behavior:'smooth',block:'start'}),80);
+}
+
+function closeResults(){document.getElementById('results').classList.remove('show');}
+
+// ════════════════════════════════════════════════════════════════
+// CALCULATORS
+// ════════════════════════════════════════════════════════════════
+
+// ── FOUNDATION ──
+function fndTypeUI(){
+  const t=document.getElementById('fnd-type').value;
+  document.getElementById('ff-pads').style.display=t==='pad'?'flex':'none';
+  document.getElementById('ff-runs').style.display=t==='pad'?'none':'flex';
+}
+
+function calcFoundation(){
+  const type=document.getElementById('fnd-type').value;
+  const L=+document.getElementById('fnd-L').value;
+  const W=+document.getElementById('fnd-W').value;
+  const D=+document.getElementById('fnd-D').value;
+  const runs=+document.getElementById('fnd-runs').value;
+  const pads=+document.getElementById('fnd-pads').value;
+  const barD=+document.getElementById('fnd-bar').value;
+  const sp=+document.getElementById('fnd-sp').value/1000;
+  const cov=+document.getElementById('fnd-cov').value/1000;
+  const waste=+document.getElementById('fnd-waste').value;
+  const {c,s,b}=MIX.fnd;
+  let vol=0,tLen=0;
+  if(type==='strip'){tLen=L*runs;vol=tLen*W*D;}
+  else if(type==='pad'){vol=L*W*D*pads;tLen=L*pads;}
+  else{vol=L*W*D;tLen=2*(L+W);}
+  const cB=bags(vol,c,s,b,waste),sT=sandT(vol,c,s,b,waste),bT=ballT(vol,c,s,b,waste);
+  const effW=W-2*cov,nT=Math.max(2,Math.floor(effW/sp)+1);
+  const stLen=2*tLen+nT*(tLen/sp)*(effW+0.3);
+  const stKgV=stKg(barD,stLen)*waste;
+  const fwA=2*tLen*D*waste;
+  const cC=cB*P.cement.p,sC=sT*P.sand.p,bC=bT*P.ballast.p;
+  const stC=stKgV/1000*P.steel.p,fwC=fwA*P.fwork.p;
+  const mats=[
+    {nm:'Cement',qty:cB,unit:'bags',cost:cC,rate:P.cement.p,ru:'/bag',i:'🏗️',a:'#c4621a',dp:0},
+    {nm:'River Sand',qty:sT,unit:'tonnes',cost:sC,rate:P.sand.p,ru:'/T',i:'🟡',a:'#b08020',dp:2},
+    {nm:'Ballast',qty:bT,unit:'tonnes',cost:bC,rate:P.ballast.p,ru:'/T',i:'🪨',a:'#7090a0',dp:2},
+    {nm:'Steel Y'+barD,qty:stKgV,unit:'kg',cost:stC,rate:P.steel.p,ru:'/T',i:'🔩',a:'#2e6fa8',dp:1},
+    {nm:'Formwork',qty:fwA,unit:'m²',cost:fwC,rate:P.fwork.p,ru:'/m²',i:'🪚',a:'#a06020',dp:2},
+  ];
+  const boq=[
+    {cat:'Concrete',item:`Cement (${c}:${s}:${b})`,qty:cB,unit:'bags',rate:P.cement.p,total:cC,dp:0},
+    {cat:'Concrete',item:'River Sand',qty:sT,unit:'T',rate:P.sand.p,total:sC,dp:2},
+    {cat:'Concrete',item:'Ballast 20mm',qty:bT,unit:'T',rate:P.ballast.p,total:bC,dp:2},
+    {cat:'Steel',item:`Y${barD} bars @ ${sp*1000}mm`,qty:stKgV,unit:'kg',rate:P.steel.p/1000,total:stC,dp:1},
+    {cat:'Formwork',item:'Timber formwork',qty:fwA,unit:'m²',rate:P.fwork.p,total:fwC,dp:2},
+  ];
+  const fmls=[{title:'Foundation Quantities',items:[
+    {k:'Type',v:type.toUpperCase()},{k:'Concrete vol.',v:n(vol,3)+' m³'},
+    {k:'Dry vol. (×1.54)',v:n(vol*DRY,3)+' m³'},{k:'Mix',v:`${c}:${s}:${b}`},
+    {k:'Cement formula',v:`(${c}/${c+s+b})×DryVol×1440/50`},{k:'Steel W=D²/162.27',v:n(stKgV,1)+' kg'},
+    {k:'Wastage',v:(waste*100-100).toFixed(0)+'%'},
+  ]}];
+  renderResults('FOUNDATION<br><span>RESULTS</span>',`${type.toUpperCase()} | Vol:${n(vol,2)}m³`,mats,boq,fmls,
+    {type:'foundation',fndType:type,L,W,D,runs,pads,barD,sp,cov,c,s,b,tLen});
+}
+
+// ── COLUMN ──
+function colShapeUI(){
+  const sh=document.getElementById('col-shape').value;
+  document.getElementById('cf-b').style.display=sh==='circular'?'none':'flex';
+  document.getElementById('cf-h').style.display=sh==='circular'?'none':'flex';
+  document.getElementById('cf-dia').style.display=sh==='circular'?'flex':'none';
+}
+
+function calcColumn(){
+  const sh=document.getElementById('col-shape').value;
+  const bv=+document.getElementById('col-b').value;
+  const hv=+document.getElementById('col-h').value;
+  const dia=+document.getElementById('col-dia').value;
+  const H=+document.getElementById('col-H').value;
+  const cnt=+document.getElementById('col-count').value;
+  const mbar=+document.getElementById('col-mbar').value;
+  const nm=+document.getElementById('col-nm').value;
+  const lbar=+document.getElementById('col-lbar').value;
+  const lsp=+document.getElementById('col-lsp').value/1000;
+  const cov=+document.getElementById('col-cov').value/1000;
+  const mx=pm(document.getElementById('col-mix').value);
+  const waste=+document.getElementById('col-waste').value;
+  const xSec=sh==='circular'?Math.PI/4*dia*dia:bv*hv;
+  const vol=xSec*H*cnt;
+  const cB=bags(vol,mx.c,mx.s,mx.b,waste),sT=sandT(vol,mx.c,mx.s,mx.b,waste),bT=ballT(vol,mx.c,mx.s,mx.b,waste);
+  const lap=40*mbar/1000;
+  const mainKg=stKg(mbar,(H+lap)*nm*cnt)*waste;
+  const perim=sh==='circular'?Math.PI*(dia-2*cov):2*((bv-2*cov)+(hv-2*cov));
+  const nLinks=Math.ceil(H/lsp)*cnt;
+  const linkKg=stKg(lbar,nLinks*(perim+0.15))*waste;
+  const stT=(mainKg+linkKg)/1000;
+  const fwA=(sh==='circular'?Math.PI*dia:2*(bv+hv))*H*cnt*waste;
+  const cC=cB*P.cement.p,sC=sT*P.sand.p,bC=bT*P.ballast.p;
+  const stC=stT*P.steel.p,fwC=fwA*P.fwork.p;
+  const mats=[
+    {nm:'Cement',qty:cB,unit:'bags',cost:cC,rate:P.cement.p,ru:'/bag',i:'🏗️',a:'#c4621a',dp:0},
+    {nm:'River Sand',qty:sT,unit:'tonnes',cost:sC,rate:P.sand.p,ru:'/T',i:'🟡',a:'#b08020',dp:2},
+    {nm:'Ballast',qty:bT,unit:'tonnes',cost:bC,rate:P.ballast.p,ru:'/T',i:'🪨',a:'#7090a0',dp:2},
+    {nm:'Main Y'+mbar,qty:mainKg,unit:'kg',cost:mainKg/1000*P.steel.p,rate:P.steel.p,ru:'/T',i:'🔩',a:'#2e6fa8',dp:1},
+    {nm:'Links R'+lbar,qty:linkKg,unit:'kg',cost:linkKg/1000*P.steel.p,rate:P.steel.p,ru:'/T',i:'🔗',a:'#5070a0',dp:1},
+    {nm:'Formwork',qty:fwA,unit:'m²',cost:fwC,rate:P.fwork.p,ru:'/m²',i:'🪚',a:'#a06020',dp:2},
+  ];
+  const boq=[
+    {cat:'Concrete',item:`Cement (${mx.c}:${mx.s}:${mx.b})`,qty:cB,unit:'bags',rate:P.cement.p,total:cC,dp:0},
+    {cat:'Concrete',item:'River Sand',qty:sT,unit:'T',rate:P.sand.p,total:sC,dp:2},
+    {cat:'Concrete',item:'Ballast',qty:bT,unit:'T',rate:P.ballast.p,total:bC,dp:2},
+    {cat:'Steel',item:`Main Y${mbar} (${nm}/col)`,qty:mainKg,unit:'kg',rate:P.steel.p/1000,total:mainKg/1000*P.steel.p,dp:1},
+    {cat:'Steel',item:`Links R${lbar} @${lsp*1000}mm`,qty:linkKg,unit:'kg',rate:P.steel.p/1000,total:linkKg/1000*P.steel.p,dp:1},
+    {cat:'Formwork',item:'Column formwork',qty:fwA,unit:'m²',rate:P.fwork.p,total:fwC,dp:2},
+  ];
+  const fmls=[{title:`Column Quantities — ${cnt} × ${sh}`,items:[
+    {k:'Cross-section area',v:n(xSec,4)+' m²'},{k:'Total concrete vol.',v:n(vol,3)+' m³'},
+    {k:'Lap = 40×⌀',v:n(lap*1000,0)+' mm'},{k:'Main steel',v:n(mainKg,1)+' kg'},
+    {k:'Links',v:nLinks+' nos → '+n(linkKg,1)+' kg'},{k:'Total steel',v:n(mainKg+linkKg,1)+' kg'},
+  ]}];
+  renderResults('COLUMN<br><span>RESULTS</span>',`${cnt} COLUMNS | Vol:${n(vol,2)}m³`,mats,boq,fmls,
+    {type:'column',sh,b:bv,h:hv,dia,H,cnt,mbar,nm,lbar,lsp,cov});
+}
+
+// ── SLAB ──
+function calcSlab(){
+  const Lx=+document.getElementById('slab-Lx').value;
+  const Ly=+document.getElementById('slab-Ly').value;
+  const t=+document.getElementById('slab-t').value/1000;
+  const cnt=+document.getElementById('slab-n').value;
+  const barD=+document.getElementById('slab-bar').value;
+  const sp=+document.getElementById('slab-sp').value/1000;
+  const cov=+document.getElementById('slab-cov').value/1000;
+  const mx=pm(document.getElementById('slab-mix').value);
+  const waste=+document.getElementById('slab-waste').value;
+  const slabType=document.getElementById('slab-type').value;
+  const area=Lx*Ly*cnt,vol=area*t;
+  const cB=bags(vol,mx.c,mx.s,mx.b,waste),sT=sandT(vol,mx.c,mx.s,mx.b,waste),bT=ballT(vol,mx.c,mx.s,mx.b,waste);
+  const eLx=Lx-2*cov,eLy=Ly-2*cov;
+  const nX=Math.ceil(eLy/sp)+1,nY=Math.ceil(eLx/sp)+1;
+  const botLen=(nX*(eLx+0.3)+nY*(eLy+0.3))*cnt;
+  const topLen=nX*(Lx*0.25+0.3)*2*cnt+(slabType==='solid'?nY*(Ly*0.25+0.3)*2*cnt:0);
+  const stKgV=stKg(barD,botLen+topLen)*waste;
+  const fwA=area*waste;
+  const cC=cB*P.cement.p,sC=sT*P.sand.p,bC=bT*P.ballast.p;
+  const stC=stKgV/1000*P.steel.p,fwC=fwA*P.fwork.p;
+  const mats=[
+    {nm:'Cement',qty:cB,unit:'bags',cost:cC,rate:P.cement.p,ru:'/bag',i:'🏗️',a:'#c4621a',dp:0},
+    {nm:'River Sand',qty:sT,unit:'tonnes',cost:sC,rate:P.sand.p,ru:'/T',i:'🟡',a:'#b08020',dp:2},
+    {nm:'Ballast',qty:bT,unit:'tonnes',cost:bC,rate:P.ballast.p,ru:'/T',i:'🪨',a:'#7090a0',dp:2},
+    {nm:'Steel Y'+barD,qty:stKgV,unit:'kg',cost:stC,rate:P.steel.p,ru:'/T',i:'🔩',a:'#2e6fa8',dp:1},
+    {nm:'Formwork',qty:fwA,unit:'m²',cost:fwC,rate:P.fwork.p,ru:'/m²',i:'🪚',a:'#a06020',dp:2},
+  ];
+  const boq=[
+    {cat:'Concrete',item:`Cement (${mx.c}:${mx.s}:${mx.b}, t=${t*1000}mm)`,qty:cB,unit:'bags',rate:P.cement.p,total:cC,dp:0},
+    {cat:'Concrete',item:'River Sand',qty:sT,unit:'T',rate:P.sand.p,total:sC,dp:2},
+    {cat:'Concrete',item:'Ballast',qty:bT,unit:'T',rate:P.ballast.p,total:bC,dp:2},
+    {cat:'Steel',item:`Y${barD}@${sp*1000}mm top+bot mesh`,qty:stKgV,unit:'kg',rate:P.steel.p/1000,total:stC,dp:1},
+    {cat:'Formwork',item:'Soffit formwork',qty:fwA,unit:'m²',rate:P.fwork.p,total:fwC,dp:2},
+  ];
+  const sd=Math.max(Lx,Ly)/t;
+  const fmls=[{title:`Slab — ${cnt}× ${Lx}×${Ly}m, t=${t*1000}mm`,items:[
+    {k:'Total area',v:n(area,2)+' m²'},{k:'Concrete vol.',v:n(vol,3)+' m³'},
+    {k:'Bars X @ '+sp*1000+'mm',v:nX+' bars × '+n(eLx,2)+'m'},
+    {k:'Bars Y @ '+sp*1000+'mm',v:nY+' bars × '+n(eLy,2)+'m'},
+    {k:'Span/depth L/t',v:n(sd,1)+' (BS8110 ≤26)'},
+  ]}];
+  renderResults('SLAB<br><span>RESULTS</span>',`${cnt} SLAB${cnt>1?'S':''} | ${n(area,1)}m²`,mats,boq,fmls,
+    {type:'slab',Lx,Ly,t,cnt,barD,sp,cov,slabType});
+}
+
+// ── BEAM ──
+function calcBeam(){
+  const bw=+document.getElementById('bm-b').value;
+  const bh=+document.getElementById('bm-h').value;
+  const L=+document.getElementById('bm-L').value;
+  const cnt=+document.getElementById('bm-n').value;
+  const bbar=+document.getElementById('bm-bbar').value;
+  const nb=+document.getElementById('bm-nb').value;
+  const tbar=+document.getElementById('bm-tbar').value;
+  const nt=+document.getElementById('bm-nt').value;
+  const lbar=+document.getElementById('bm-lbar').value;
+  const lsp=+document.getElementById('bm-lsp').value/1000;
+  const cov=+document.getElementById('bm-cov').value/1000;
+  const mx=pm(document.getElementById('bm-mix').value);
+  const waste=+document.getElementById('bm-waste').value;
+  const vol=bw*bh*L*cnt;
+  const cB=bags(vol,mx.c,mx.s,mx.b,waste),sT=sandT(vol,mx.c,mx.s,mx.b,waste),bT=ballT(vol,mx.c,mx.s,mx.b,waste);
+  const lapB=40*bbar/1000,lapT=40*tbar/1000;
+  const botLen=(L+2*lapB)*nb*cnt,topLen=(L+2*lapT)*nt*cnt;
+  const botKg=stKg(bbar,botLen)*waste,topKg=stKg(tbar,topLen)*waste;
+  const perim=2*((bw-2*cov)+(bh-2*cov))+0.15;
+  const nLinks=Math.ceil(L/lsp)*cnt;
+  const linkKg=stKg(lbar,nLinks*perim)*waste;
+  const stKgV=botKg+topKg+linkKg;
+  const fwA=(bw+2*bh)*L*cnt*waste;
+  const cC=cB*P.cement.p,sC=sT*P.sand.p,bC=bT*P.ballast.p;
+  const stC=stKgV/1000*P.steel.p,fwC=fwA*P.fwork.p;
+  const dEff=bh-cov-lbar/1000-bbar/2000;
+  const mats=[
+    {nm:'Cement',qty:cB,unit:'bags',cost:cC,rate:P.cement.p,ru:'/bag',i:'🏗️',a:'#c4621a',dp:0},
+    {nm:'River Sand',qty:sT,unit:'tonnes',cost:sC,rate:P.sand.p,ru:'/T',i:'🟡',a:'#b08020',dp:2},
+    {nm:'Ballast',qty:bT,unit:'tonnes',cost:bC,rate:P.ballast.p,ru:'/T',i:'🪨',a:'#7090a0',dp:2},
+    {nm:'Tension Y'+bbar,qty:botKg,unit:'kg',cost:botKg/1000*P.steel.p,rate:P.steel.p,ru:'/T',i:'🔩',a:'#2e6fa8',dp:1},
+    {nm:'Comp. Y'+tbar,qty:topKg,unit:'kg',cost:topKg/1000*P.steel.p,rate:P.steel.p,ru:'/T',i:'🔩',a:'#5070a8',dp:1},
+    {nm:'Links R'+lbar,qty:linkKg,unit:'kg',cost:linkKg/1000*P.steel.p,rate:P.steel.p,ru:'/T',i:'🔗',a:'#4060a0',dp:1},
+    {nm:'Formwork',qty:fwA,unit:'m²',cost:fwC,rate:P.fwork.p,ru:'/m²',i:'🪚',a:'#a06020',dp:2},
+  ];
+  const boq=[
+    {cat:'Concrete',item:`Cement (${mx.c}:${mx.s}:${mx.b})`,qty:cB,unit:'bags',rate:P.cement.p,total:cC,dp:0},
+    {cat:'Concrete',item:'River Sand',qty:sT,unit:'T',rate:P.sand.p,total:sC,dp:2},
+    {cat:'Concrete',item:'Ballast',qty:bT,unit:'T',rate:P.ballast.p,total:bC,dp:2},
+    {cat:'Steel',item:`Tension Y${bbar} (${nb})`,qty:botKg,unit:'kg',rate:P.steel.p/1000,total:botKg/1000*P.steel.p,dp:1},
+    {cat:'Steel',item:`Compression Y${tbar} (${nt})`,qty:topKg,unit:'kg',rate:P.steel.p/1000,total:topKg/1000*P.steel.p,dp:1},
+    {cat:'Steel',item:`Links R${lbar} @${lsp*1000}mm`,qty:linkKg,unit:'kg',rate:P.steel.p/1000,total:linkKg/1000*P.steel.p,dp:1},
+    {cat:'Formwork',item:'Beam soffit+sides',qty:fwA,unit:'m²',rate:P.fwork.p,total:fwC,dp:2},
+  ];
+  const fmls=[{title:`Beam — ${cnt}× ${bw*1000}×${bh*1000}mm, Span ${L}m`,items:[
+    {k:'Concrete vol.',v:n(vol,3)+' m³'},
+    {k:'Eff. depth d',v:n(dEff*1000,0)+' mm'},
+    {k:'Span/d ratio',v:n(L/dEff,1)+' (BS8110 ≤20)'},
+    {k:'Bot Y'+bbar,v:n(botLen,1)+'m → '+n(botKg,1)+' kg'},
+    {k:'Top Y'+tbar,v:n(topLen,1)+'m → '+n(topKg,1)+' kg'},
+    {k:'Links R'+lbar,v:nLinks+' nos → '+n(linkKg,1)+' kg'},
+  ]}];
+  renderResults('BEAM<br><span>RESULTS</span>',`${cnt} BEAM${cnt>1?'S':''} | ${bw*1000}×${bh*1000}mm`,mats,boq,fmls,
+    {type:'beam',bw,bh,L,cnt,bbar,nb,tbar,nt,lbar,lsp,cov,dEff});
+}
+
+// ── WALL ──
+function calcWall(){
+  const wType=document.getElementById('wall-type').value;
+  const wL=+document.getElementById('wall-L').value;
+  const wH=+document.getElementById('wall-H').value;
+  const nop=+document.getElementById('wall-nop').value;
+  const ow=+document.getElementById('wall-ow').value;
+  const oh=+document.getElementById('wall-oh').value;
+  const plF=+document.getElementById('wall-plaster').value;
+  const [mc,ms]=document.getElementById('wall-mortar').value.split(',').map(Number);
+  const waste=+document.getElementById('wall-waste').value;
+  const gross=wL*wH,openA=nop*ow*oh,net=gross-openA;
+  let unitP,upM2,unitColor;
+  if(wType.includes('block')){upM2=1/((0.4+0.01)*(0.2+0.01));unitP=P.blocks.p;unitColor='#8b6040';}
+  else if(wType==='stone'){upM2=1/((0.225+0.01)*(0.075+0.01));unitP=P.stone.p;unitColor='#707060';}
+  else{upM2=1/((0.23+0.015)*(0.115+0.015));unitP=P.stone.p*1.5;unitColor='#806050';}
+  const unitCnt=Math.ceil(net*upM2*waste);
+  const wt=wType.includes('block')?0.2:0.115;
+  const mortV=(net*wt*(wType.includes('block')?0.30:0.20));
+  const plastV=net*0.015*plF*2;
+  const totMort=(mortV+plastV)*waste*1.3;
+  const cBm=Math.ceil(totMort*(mc/(mc+ms))*1440/50);
+  const sandTm=totMort*(ms/(mc+ms))*1600/1000;
+  const uC=unitCnt*unitP,cC=cBm*P.cement.p,sC=sandTm*P.sand.p;
+  const mats=[
+    {nm:wType.includes('block')?'Hollow Block':'Masonry Stone',qty:unitCnt,unit:'pcs',cost:uC,rate:unitP,ru:'/pc',i:'🧱',a:unitColor,dp:0},
+    {nm:'Cement (mortar)',qty:cBm,unit:'bags',cost:cC,rate:P.cement.p,ru:'/bag',i:'🏗️',a:'#c4621a',dp:0},
+    {nm:'Sand (mortar)',qty:sandTm,unit:'tonnes',cost:sC,rate:P.sand.p,ru:'/T',i:'🟡',a:'#b08020',dp:2},
+  ];
+  const boq=[
+    {cat:'Walling',item:`${wType} (${n(net,2)}m² net)`,qty:unitCnt,unit:'pcs',rate:unitP,total:uC,dp:0},
+    {cat:'Mortar',item:`Cement 1:${ms} mix`,qty:cBm,unit:'bags',rate:P.cement.p,total:cC,dp:0},
+    {cat:'Mortar',item:'River Sand',qty:sandTm,unit:'T',rate:P.sand.p,total:sC,dp:2},
+  ];
+  const fmls=[{title:`Wall — ${wL}×${wH}m ${wType}`,items:[
+    {k:'Gross area',v:n(gross,2)+' m²'},{k:'Openings',v:n(openA,2)+' m²'},
+    {k:'Net area',v:n(net,2)+' m²'},{k:'Units/m²',v:n(upM2,2)},
+    {k:'Mortar vol.',v:n(mortV+plastV,3)+' m³'},{k:'Mix 1:'+ms,v:cBm+' bags | '+n(sandTm,2)+' T'},
+  ]}];
+  renderResults('WALL<br><span>RESULTS</span>',`${n(net,1)}m² NET | ${unitCnt} UNITS`,mats,boq,fmls,
+    {type:'wall',wType,wL,wH,nop,ow,oh,plF,ms,wt});
+}
+
+// ── FULL HOUSE ──
+function calcFullHouse(){
+  const fhType=document.getElementById('fh-type').value;
+  const L=+document.getElementById('fh-L').value;
+  const W=+document.getElementById('fh-W').value;
+  const storeys=+document.getElementById('fh-storeys').value;
+  const H=+document.getElementById('fh-H').value;
+  const roofType=document.getElementById('fh-roof').value;
+  const finish=document.getElementById('fh-finish').value;
+  const brooms={'1br':1,'2br':2,'3br':3,'4br':4}[fhType];
+  const extP=2*(L+W),intWL=(brooms+1)*(W*0.8);
+  const fndVol=(extP+intWL)*0.6*0.3;
+  const nCols=Math.ceil(L/3)*Math.ceil(W/3)*storeys;
+  const colVol=0.23*0.23*H*nCols;
+  const beamVol=(Math.ceil(W/3)*Math.ceil(L/5)*L*0.8+Math.ceil(L/3)*Math.ceil(W/5)*W*0.8)*storeys*0.23*0.45;
+  const slabArea=L*W*storeys,slabVol=slabArea*0.15;
+  const totConc=(fndVol+colVol+beamVol+slabVol)*1.05;
+  const cBs=bags(totConc,1,1.5,3,1.05),sTs=sandT(totConc,1,1.5,3,1.05),bTs=ballT(totConc,1,1.5,3,1.05);
+  const stKgS=totConc*80,stTS=stKgS/1000;
+  const wArea=(extP+intWL*0.9)*H*storeys,openA=(brooms*2+4)*1.2*2,netW=wArea-openA;
+  const blkCnt=Math.ceil(netW*12.5*1.1);
+  const mortV=(netW*0.2*0.30+netW*0.015*2)*1.1*1.3;
+  const cBm=Math.ceil(mortV*(1/5)*1440/50),sandTm=mortV*(4/5)*1600/1000;
+  const roofA=L*W*1.25,mabN=Math.ceil(roofA/2.4*1.1),timL=Math.ceil(roofA*4.5);
+  const finMult={basic:1,mid:1.5,high:2.5}[finish];
+  const finC=L*W*storeys*3500*finMult,plumbC=L*W*storeys*2500;
+  const fwC=slabArea*0.8*P.fwork.p;
+  const cCA=(cBs+cBm)*P.cement.p,sCA=(sTs+sandTm)*P.sand.p,bCA=bTs*P.ballast.p;
+  const stCA=stTS*P.steel.p,blkCA=blkCnt*P.blocks.p,roofCA=mabN*P.mabati.p+timL*P.timber.p;
+  const mats=[
+    {nm:'Cement (all)',qty:cBs+cBm,unit:'bags',cost:cCA,rate:P.cement.p,ru:'/bag',i:'🏗️',a:'#c4621a',dp:0},
+    {nm:'River Sand',qty:sTs+sandTm,unit:'tonnes',cost:sCA,rate:P.sand.p,ru:'/T',i:'🟡',a:'#b08020',dp:1},
+    {nm:'Ballast',qty:bTs,unit:'tonnes',cost:bCA,rate:P.ballast.p,ru:'/T',i:'🪨',a:'#7090a0',dp:1},
+    {nm:'Rebar Steel',qty:stKgS,unit:'kg',cost:stCA,rate:P.steel.p,ru:'/T',i:'🔩',a:'#2e6fa8',dp:0},
+    {nm:'Hollow Blocks',qty:blkCnt,unit:'pcs',cost:blkCA,rate:P.blocks.p,ru:'/pc',i:'🧱',a:'#8b6040',dp:0},
+    {nm:'Mabati Sheets',qty:mabN,unit:'sheets',cost:mabN*P.mabati.p,rate:P.mabati.p,ru:'/sh',i:'🏠',a:'#308060',dp:0},
+    {nm:'Roof Timber',qty:timL,unit:'rm',cost:timL*P.timber.p,rate:P.timber.p,ru:'/rm',i:'🪵',a:'#905030',dp:0},
+  ];
+  const totalMat=cCA+sCA+bCA+stCA+blkCA+roofCA+fwC+finC+plumbC;
+  const boq=[
+    {cat:'Concrete',item:'Cement — structural + mortar',qty:cBs+cBm,unit:'bags',rate:P.cement.p,total:cCA,dp:0},
+    {cat:'Concrete',item:'River Sand',qty:sTs+sandTm,unit:'T',rate:P.sand.p,total:sCA,dp:1},
+    {cat:'Concrete',item:'Ballast 20mm',qty:bTs,unit:'T',rate:P.ballast.p,total:bCA,dp:1},
+    {cat:'Steel',item:'Rebar (80 kg/m³)',qty:stKgS,unit:'kg',rate:P.steel.p/1000,total:stCA,dp:0},
+    {cat:'Walling',item:`Hollow blocks (${n(netW,0)}m² net)`,qty:blkCnt,unit:'pcs',rate:P.blocks.p,total:blkCA,dp:0},
+    {cat:'Roofing',item:'IBR Mabati sheets',qty:mabN,unit:'sheets',rate:P.mabati.p,total:mabN*P.mabati.p,dp:0},
+    {cat:'Roofing',item:'Roof timber',qty:timL,unit:'rm',rate:P.timber.p,total:timL*P.timber.p,dp:0},
+    {cat:'Formwork',item:'Slab+beam formwork',qty:Math.round(fwC/P.fwork.p),unit:'m²',rate:P.fwork.p,total:fwC,dp:0},
+    {cat:'Finishing',item:`Interior/exterior (${finish})`,qty:Math.round(L*W*storeys),unit:'m²',rate:Math.round(finC/(L*W*storeys)),total:finC,dp:0},
+    {cat:'Services',item:'Plumbing + Electrical',qty:1,unit:'LS',rate:Math.round(plumbC),total:plumbC,dp:0},
+  ];
+  const fmls=[
+    {title:`Full House — ${brooms}BR, ${storeys} Storey, ${L}×${W}m`,items:[
+      {k:'Floor area/storey',v:n(L*W,1)+' m²'},{k:'Total GFA',v:n(L*W*storeys,1)+' m²'},
+      {k:'Foundation conc.',v:n(fndVol,2)+' m³'},{k:'Column conc.',v:n(colVol,2)+' m³'},
+      {k:'Beam conc.',v:n(beamVol,2)+' m³'},{k:'Slab conc.',v:n(slabVol,2)+' m³'},
+      {k:'Total concrete',v:n(totConc,2)+' m³'},{k:'Steel @ 80kg/m³',v:n(stKgS,0)+' kg'},
+      {k:'Net wall area',v:n(netW,1)+' m²'},{k:'Cost/m² (materials)',v:'KSh '+Math.round(totalMat/(L*W*storeys)).toLocaleString()},
+    ]},
+    {title:'Additional Costs (Budget For These)',items:[
+      {k:'Labour',v:'~40–50% materials'},{k:'Professional fees',v:'4–7% total project'},
+      {k:'VAT',v:'16% applicable'},{k:'Contingency',v:'10–15%'},{k:'Approx. total × materials',v:'~2.0×'},
+    ]},
+  ];
+  renderResults('FULL HOUSE<br><span>RESULTS</span>',`${brooms}BR ${storeys}ST | ${L}×${W}m GFA:${L*W*storeys}m²`,mats,boq,fmls,
+    {type:'fullhouse',L,W,storeys,H,brooms,roofType,fndVol,colVol,beamVol,slabVol,netW});
+}
+
+// ════════════════════════════════════════════════════════════════
+// TABS & UTILS
+// ════════════════════════════════════════════════════════════════
+function switchTab(name,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sb').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  btn.classList.add('active');
+  closeResults();
+}
+function resetPanel(name){
+  const panel=document.getElementById('panel-'+name);
+  panel.querySelectorAll('input').forEach(i=>{if(i.defaultValue)i.value=i.defaultValue;});
+  panel.querySelectorAll('select').forEach(s=>s.selectedIndex=0);
+  if(name==='foundation'){fndTypeUI();MIX.fnd={c:1,s:2,b:4};panel.querySelectorAll('.mc').forEach((e,i)=>e.classList.toggle('active',i===0));}
+  if(name==='column')colShapeUI();
+  closeResults();
+}
+
+// ════════════════════════════════════════════════════════════════
+// STRUCTURAL SKETCH ENGINE
+// ════════════════════════════════════════════════════════════════
+const SKETCH={data:null,view:'plan'};
+const C={
+  conc:'#5a6475',concFill:'#eaecef',concLight:'#d4d8df',
+  steel:'#1e5a9a',soilFill:'#f0e4d4',soilBd:'#8b6f47',
+  wall:'#7a6355',wallFill:'#ede8e3',
+  roof:'#c4621a',roofFill:'#f8ece3',
+  dim:'#c4621a',lbl:'#1a1714',lbl2:'#6b6358',lbl3:'#a09688',
+  amber:'#c4621a',teal:'#0e7b6e',grid:'#e8e3dc',
+};
+
+function switchSketchView(v,btn){
+  SKETCH.view=v;
+  document.querySelectorAll('.stab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  if(SKETCH._threeCleanup){SKETCH._threeCleanup();SKETCH._threeCleanup=null;}
+  drawSketch();
+}
+function dlSketch(){
+  if(SKETCH.view==='iso'){
+    // Screenshot the Three.js canvas
+    const c=document.querySelector('#sketch-canvas canvas');
+    if(!c)return;
+    // Force a render before grab
+    if(SKETCH._renderer) SKETCH._renderer.render(SKETCH._scene,SKETCH._camera);
+    const a=document.createElement('a');
+    a.href=c.toDataURL('image/png');
+    a.download='structacalc_3d.png';a.click();
+  }else{
+    const svg=document.querySelector('#sketch-canvas svg');
+    if(!svg)return;
+    const a=document.createElement('a');
+    a.href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.outerHTML);
+    a.download='structacalc_sketch.svg';a.click();
+  }
+}
+function drawSketch(){
+  const d=SKETCH.data,v=SKETCH.view;
+  if(!d)return;
+  const canvas=document.getElementById('sketch-canvas');
+  const legend=document.getElementById('sketch-legend');
+  if(v==='iso'){
+    canvas.classList.remove('svg-mode');
+    canvas.innerHTML='';
+    launch3D(d,canvas,legend);
+    return;
+  }
+  canvas.classList.add('svg-mode');
+  let svg='',leg='';
+  if(d.type==='foundation'){
+    svg=v==='plan'?skFndPlan(d):skFndSection(d);
+    leg=mkLeg([[C.concFill,C.conc,'Concrete'],[C.steel,C.steel,'Rebar'],[C.soilFill,C.soilBd,'Soil'],[C.amber,C.amber,'DPC/Dims']]);
+  }else if(d.type==='column'){
+    svg=v==='plan'?skColPlan(d):skColSection(d);
+    leg=mkLeg([[C.concFill,C.conc,'Concrete'],[C.steel,C.steel,'Main bars + links'],[C.dim,C.dim,'Cover/dims']]);
+  }else if(d.type==='slab'){
+    svg=v==='plan'?skSlabPlan(d):skSlabSection(d);
+    leg=mkLeg([[C.concFill,C.conc,'Concrete slab'],[C.steel,C.steel,'Rebar mesh'],[C.dim,C.dim,'Dimensions']]);
+  }else if(d.type==='beam'){
+    svg=v==='plan'?skBeamElev(d):skBeamSection(d);
+    leg=mkLeg([[C.concFill,C.conc,'Concrete'],[C.steel,C.steel,'Tension/comp. bars + stirrups'],[C.dim,C.dim,'Eff. depth/span']]);
+  }else if(d.type==='wall'){
+    svg=v==='plan'?skWallPlan(d):skWallSection(d);
+    leg=mkLeg([[C.wallFill,C.wall,'Masonry'],[C.concLight,C.conc,'Concrete/lintel'],[C.amber,C.amber,'Opening/DPC']]);
+  }else if(d.type==='fullhouse'){
+    svg=v==='plan'?skHousePlan(d):skHouseSection(d);
+    leg=mkLeg([[C.wallFill,C.wall,'Walls'],[C.concFill,C.conc,'RC members'],[C.roofFill,C.roof,'Roof'],['#d4ecfa',C.steel,'Windows']]);
+  }
+  canvas.innerHTML=svg;
+  legend.innerHTML=leg;
+}
+
+// ════════════════════════════════════════════════════════════════
+// THREE.JS INTERACTIVE 3D ENGINE
+// ════════════════════════════════════════════════════════════════
+function hex2rgb(hex){
+  const r=parseInt(hex.slice(1,3),16)/255;
+  const g=parseInt(hex.slice(3,5),16)/255;
+  const b=parseInt(hex.slice(5,7),16)/255;
+  return new THREE.Color(r,g,b);
+}
+function mat(hex,opacity=1,wire=false){
+  return new THREE.MeshLambertMaterial({
+    color:hex2rgb(hex),transparent:opacity<1,opacity,wireframe:wire,side:THREE.FrontSide
+  });
+}
+function matPhong(hex,opacity=1){
+  return new THREE.MeshPhongMaterial({
+    color:hex2rgb(hex),transparent:opacity<1,opacity,
+    shininess:18,specular:new THREE.Color(0.15,0.15,0.15),side:THREE.DoubleSide
+  });
+}
+function box(w,h,d,material){
+  return new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+}
+function cyl(rTop,rBot,h,segs,material){
+  return new THREE.Mesh(new THREE.CylinderGeometry(rTop,rBot,h,segs),material);
+}
+function edgesOf(mesh){
+  const e=new THREE.LineSegments(
+    new THREE.EdgesGeometry(mesh.geometry),
+    new THREE.LineBasicMaterial({color:0x333333,linewidth:1})
+  );
+  e.position.copy(mesh.position);
+  e.rotation.copy(mesh.rotation);
+  e.scale.copy(mesh.scale);
+  return e;
+}
+
+function launch3D(d,container,legend){
+  const W=container.offsetWidth||700,H=480;
+  // Renderer
+  const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+  renderer.setPixelRatio(window.devicePixelRatio);
+  renderer.setSize(W,H);
+  renderer.setClearColor(0xfaf8f5,1);
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  container.appendChild(renderer.domElement);
+  SKETCH._renderer=renderer;
+
+  // Hint
+  const hint=document.createElement('div');
+  hint.className='canvas-hint';
+  hint.textContent='🖱 Drag to orbit · Scroll to zoom · Right-drag to pan';
+  container.appendChild(hint);
+
+  // Scene
+  const scene=new THREE.Scene();
+  scene.background=new THREE.Color(0xfaf8f5);
+  scene.fog=new THREE.Fog(0xfaf8f5,60,120);
+  SKETCH._scene=scene;
+
+  // Grid
+  const grid=new THREE.GridHelper(40,40,0xd8d0c8,0xe8e3dc);
+  grid.position.y=-0.01;
+  scene.add(grid);
+
+  // Lights
+  const amb=new THREE.AmbientLight(0xffffff,0.55);
+  scene.add(amb);
+  const dir=new THREE.DirectionalLight(0xffffff,0.9);
+  dir.position.set(8,14,10);
+  dir.castShadow=true;
+  dir.shadow.camera.near=0.1;
+  dir.shadow.camera.far=80;
+  dir.shadow.camera.left=dir.shadow.camera.bottom=-20;
+  dir.shadow.camera.right=dir.shadow.camera.top=20;
+  dir.shadow.mapSize.set(1024,1024);
+  scene.add(dir);
+  const fill=new THREE.DirectionalLight(0xfff0e8,0.35);
+  fill.position.set(-6,8,-10);
+  scene.add(fill);
+  const back=new THREE.DirectionalLight(0xe8f0ff,0.2);
+  back.position.set(0,5,-12);
+  scene.add(back);
+
+  // Build geometry for the structure type
+  let camDist=12,camFov=42;
+  if(d.type==='foundation') build3DFnd(scene,d);
+  else if(d.type==='column') build3DCol(scene,d);
+  else if(d.type==='slab') build3DSlab(scene,d);
+  else if(d.type==='beam') build3DBeam(scene,d);
+  else if(d.type==='wall') build3DWall(scene,d);
+  else if(d.type==='fullhouse'){build3DHouse(scene,d);camDist=20;camFov=38;}
+
+  // Camera
+  const camera=new THREE.PerspectiveCamera(camFov,W/H,0.1,200);
+  camera.position.set(camDist*0.7,camDist*0.55,camDist*0.7);
+  camera.lookAt(0,0,0);
+  SKETCH._camera=camera;
+
+  // Orbit controls (manual, no OrbitControls lib needed)
+  let isDragging=false,isPanning=false,lastX=0,lastY=0;
+  let theta=Math.PI*0.4,phi=Math.PI*0.32,radius=camDist;
+  let panX=0,panY=0;
+
+  function updateCam(){
+    const x=radius*Math.sin(phi)*Math.sin(theta)+panX;
+    const y=radius*Math.cos(phi)+panY;
+    const z=radius*Math.sin(phi)*Math.cos(theta);
+    camera.position.set(x,y,z);
+    camera.lookAt(panX,panY,0);
+  }
+  updateCam();
+
+  const el=renderer.domElement;
+  el.addEventListener('mousedown',e=>{
+    if(e.button===2){isPanning=true;}else{isDragging=true;}
+    lastX=e.clientX;lastY=e.clientY;
+    e.preventDefault();
+  });
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+  window.addEventListener('mousemove',e=>{
+    if(!isDragging&&!isPanning)return;
+    const dx=e.clientX-lastX,dy=e.clientY-lastY;
+    lastX=e.clientX;lastY=e.clientY;
+    if(isDragging){
+      theta-=dx*0.008;
+      phi=Math.max(0.08,Math.min(Math.PI*0.88,phi-dy*0.008));
+    }else{
+      panX-=dx*0.018;panY+=dy*0.018;
+    }
+    updateCam();
+  });
+  window.addEventListener('mouseup',()=>{isDragging=false;isPanning=false;});
+  el.addEventListener('wheel',e=>{
+    radius=Math.max(2,Math.min(50,radius+e.deltaY*0.025));
+    updateCam();e.preventDefault();
+  },{passive:false});
+
+  // Touch orbit
+  let lastTouches=[];
+  el.addEventListener('touchstart',e=>{lastTouches=[...e.touches];e.preventDefault();},{passive:false});
+  el.addEventListener('touchmove',e=>{
+    if(e.touches.length===1&&lastTouches.length===1){
+      const dx=e.touches[0].clientX-lastTouches[0].clientX;
+      const dy=e.touches[0].clientY-lastTouches[0].clientY;
+      theta-=dx*0.012;
+      phi=Math.max(0.08,Math.min(Math.PI*0.88,phi-dy*0.012));
+      updateCam();
+    }else if(e.touches.length===2&&lastTouches.length===2){
+      const d0=Math.hypot(lastTouches[0].clientX-lastTouches[1].clientX,lastTouches[0].clientY-lastTouches[1].clientY);
+      const d1=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+      radius=Math.max(2,Math.min(50,radius-(d1-d0)*0.04));
+      updateCam();
+    }
+    lastTouches=[...e.touches];e.preventDefault();
+  },{passive:false});
+
+  // Resize observer
+  const ro=new ResizeObserver(()=>{
+    const nw=container.offsetWidth;
+    renderer.setSize(nw,H);
+    camera.aspect=nw/H;
+    camera.updateProjectionMatrix();
+  });
+  ro.observe(container);
+
+  // Animate
+  let animId;
+  function animate(){animId=requestAnimationFrame(animate);renderer.render(scene,camera);}
+  animate();
+
+  // Cleanup stored on SKETCH so switchSketchView can call it
+  SKETCH._threeCleanup=()=>{
+    cancelAnimationFrame(animId);
+    ro.disconnect();
+    renderer.dispose();
+    container.innerHTML='';
+  };
+
+  // Legend
+  const legMap={
+    foundation:[['#eaecef','Concrete'],['#1e5a9a','Rebar steel'],['#f0e4d4','Soil/earth'],['#c4621a','DPC']],
+    column:[['#eaecef','Concrete body'],['#1e5a9a','Main bars + links']],
+    slab:[['#eaecef','Concrete slab'],['#1e5a9a','Rebar mesh']],
+    beam:[['#eaecef','Concrete section'],['#1e5a9a','Steel bars + stirrups']],
+    wall:[['#ede8e3','Masonry'],['#d4d8df','Lintel/concrete'],['#c4621a','Openings']],
+    fullhouse:[['#ede8e3','Walls'],['#eaecef','RC structure'],['#f8ece3','Roof'],['#d4ecfa','Windows']],
+  };
+  legend.innerHTML=(legMap[d.type]||[]).map(([c,l])=>
+    `<div class="li"><div class="ls" style="background:${c};outline:1px solid rgba(0,0,0,0.18)"></div>${l}</div>`
+  ).join('');
+}
+
+// ── 3D MATERIALS palette ──────────────────────────────────────
+const M3={
+  conc:()=>matPhong('#cfd3d9'),
+  concDark:()=>matPhong('#b0b6be'),
+  soil:()=>matPhong('#c8a87a',0.9),
+  steel:()=>matPhong('#2e6fa8'),
+  steelBar:()=>matPhong('#1a4a82'),
+  wall:()=>matPhong('#c4b5a8'),
+  wallLight:()=>matPhong('#d8ccc4'),
+  roof:()=>matPhong('#c4621a',0.92),
+  roofLight:()=>matPhong('#d4804a',0.92),
+  glass:()=>new THREE.MeshPhongMaterial({color:0xa8cce0,transparent:true,opacity:0.45,shininess:80,side:THREE.DoubleSide}),
+  ground:()=>matPhong('#e0d8cc'),
+  amber:()=>matPhong('#c4621a'),
+};
+
+function addBox(scene,w,h,d,mx,my,mz,mat,castShadow=true){
+  const m=box(w,h,d,mat);
+  m.position.set(mx,my,mz);
+  m.castShadow=castShadow;m.receiveShadow=true;
+  scene.add(m);
+  const e=edgesOf(m);scene.add(e);
+  return m;
+}
+function addCyl(scene,r,h,mx,my,mz,mat,segs=16){
+  const m=cyl(r,r,h,segs,mat);
+  m.position.set(mx,my,mz);
+  m.castShadow=true;m.receiveShadow=true;
+  scene.add(m);
+  return m;
+}
+function addBar(scene,d,x1,y1,z1,x2,y2,z2){
+  const dx=x2-x1,dy=y2-y1,dz=z2-z1;
+  const len=Math.sqrt(dx*dx+dy*dy+dz*dz);
+  const m=cyl(d/2,d/2,len,8,M3.steelBar());
+  m.position.set((x1+x2)/2,(y1+y2)/2,(z1+z2)/2);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(dx/len,dy/len,dz/len));
+  m.castShadow=true;
+  scene.add(m);
+}
+
+// ── FOUNDATION 3D ────────────────────────────────────────────
+function build3DFnd(scene,d){
+  const type=d.fndType||'strip';
+  const L=Math.min(d.L,12),W=Math.min(d.W,2),D=Math.min(d.D,1);
+  const runs=type==='pad'?d.pads:d.runs;
+
+  // Ground slab (soil)
+  const gnd=box(20,0.15,20,M3.ground());gnd.position.y=-D-0.075;gnd.receiveShadow=true;scene.add(gnd);
+
+  if(type==='strip'||type==='raft'){
+    const spacing=runs>1?Math.min(4,(12/(runs-1))):0;
+    for(let i=0;i<runs;i++){
+      const z=(i-(runs-1)/2)*spacing;
+      addBox(scene,L,D,W,0,-D/2,z,M3.conc());
+      // Rebar bars along length
+      const cp=d.cov||0.05;
+      const barD=0.018;
+      const barY=-D+cp+barD;
+      addBar(scene,barD,-L/2+cp,barY,z-W/2+cp+barD,L/2-cp,barY,z-W/2+cp+barD);
+      addBar(scene,barD,-L/2+cp,barY,z+W/2-cp-barD,L/2-cp,barY,z+W/2-cp-barD);
+      // Cross bars
+      const nCross=Math.max(2,Math.floor(L/(d.sp||0.2)));
+      for(let j=0;j<=nCross;j++){
+        const bx=-L/2+j*(L/nCross);
+        addBar(scene,0.012,bx,barY,z-W/2+cp,bx,barY,z+W/2-cp);
+      }
+      // DPC line
+      const dpcMat=new THREE.LineBasicMaterial({color:0xc4621a,linewidth:2});
+      const dpcGeo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-L/2,0,z-W/2-0.05),new THREE.Vector3(L/2,0,z-W/2-0.05)]);
+      scene.add(new THREE.Line(dpcGeo,dpcMat));
+    }
+  }else{
+    // Pad footings
+    const cols=Math.ceil(Math.sqrt(runs)),rows=Math.ceil(runs/cols);
+    const gapX=cols>1?8/(cols-1):0,gapZ=rows>1?8/(rows-1):0;
+    for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
+      if(r*cols+c>=runs)break;
+      const px=(c-(cols-1)/2)*gapX,pz=(r-(rows-1)/2)*gapZ;
+      addBox(scene,L,D,W,px,-D/2,pz,M3.conc());
+      // Stub column
+      addBox(scene,0.23,0.6,0.23,px,0.3,pz,M3.concDark());
+    }
+  }
+}
+
+// ── COLUMN 3D ────────────────────────────────────────────────
+function build3DCol(scene,d){
+  const cols=Math.min(d.cnt,6);
+  const cW=d.sh==='circular'?d.dia:d.b;
+  const cH_raw=d.sh==='circular'?d.dia:d.h;
+  const H=Math.min(d.H,5);
+  const spacing=cols>1?Math.min(3.5,10/(cols-1)):0;
+
+  // Base slab
+  const bw=(cols-1)*spacing+cW+1;
+  addBox(scene,bw,0.15,cW+0.8,0,-0.075,0,M3.concDark(),false);
+
+  for(let i=0;i<cols;i++){
+    const cx=(i-(cols-1)/2)*spacing;
+    if(d.sh==='circular'){
+      const m=cyl(d.dia/2,d.dia/2,H,24,M3.conc());
+      m.position.set(cx,H/2,0);m.castShadow=true;m.receiveShadow=true;
+      scene.add(m);
+    }else{
+      addBox(scene,d.b,H,d.h,cx,H/2,0,M3.conc());
+    }
+    // Main bars
+    const cp=d.cov||0.025;
+    const bW=(d.sh==='circular'?d.dia:d.b)/2-cp-0.01;
+    const bH=(d.sh==='circular'?d.dia:d.h)/2-cp-0.01;
+    const barPositions=d.sh==='circular'
+      ? Array.from({length:Math.min(d.nm,8)},(_,j)=>{const a=j/Math.min(d.nm,8)*Math.PI*2;return[cx+bW*Math.cos(a),bH*Math.sin(a)];})
+      : [[cx-bW,-bH],[cx+bW,-bH],[cx-bW,bH],[cx+bW,bH]];
+    barPositions.forEach(([bx,bz])=>{
+      addBar(scene,0.007,bx,0,bz,bx,H,bz);
+    });
+    // Links (stirrups)
+    const lsp=Math.max(d.lsp||0.2,0.15);
+    const nLinks=Math.floor(H/lsp);
+    const lMat=new THREE.LineBasicMaterial({color:0x1e5a9a,linewidth:1.5});
+    for(let j=1;j<=nLinks;j++){
+      const ly=j*lsp;
+      if(ly>H-cp)break;
+      if(d.sh==='circular'){
+        const pts=[];
+        for(let a=0;a<=32;a++){const ang=a/32*Math.PI*2;pts.push(new THREE.Vector3(cx+bW*Math.cos(ang),ly,bH*Math.sin(ang)));}
+        scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),lMat));
+      }else{
+        const pts=[new THREE.Vector3(cx-bW,ly,-bH),new THREE.Vector3(cx+bW,ly,-bH),new THREE.Vector3(cx+bW,ly,bH),new THREE.Vector3(cx-bW,ly,bH),new THREE.Vector3(cx-bW,ly,-bH)];
+        scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),lMat));
+      }
+    }
+  }
+
+  // Cap beam suggestion
+  if(cols>1){
+    const beamW=(cols-1)*spacing+cW;
+    addBox(scene,beamW,0.3,Math.max(d.h||0.23,0.23),0,H+0.15,0,M3.concDark());
+  }
+}
+
+// ── SLAB 3D ──────────────────────────────────────────────────
+function build3DSlab(scene,d){
+  const Lx=Math.min(d.Lx,10),Ly=Math.min(d.Ly,10),t=Math.max(d.t,0.1);
+  const cnt=Math.min(d.cnt,3);
+
+  // Support beams
+  addBox(scene,Lx+0.3,0.4,0.23,0,-0.2,-Ly/2,M3.concDark());
+  addBox(scene,Lx+0.3,0.4,0.23,0,-0.2,Ly/2,M3.concDark());
+  addBox(scene,0.23,0.4,Ly+0.3,-Lx/2,-0.2,0,M3.concDark());
+  addBox(scene,0.23,0.4,Ly+0.3,Lx/2,-0.2,0,M3.concDark());
+
+  for(let k=0;k<cnt;k++){
+    const oy=(cnt>1?k*2:0);
+    // Slab body
+    const slabMat=matPhong('#c8ccd2',0.88);
+    const slabM=box(Lx,t,Ly,slabMat);
+    slabM.position.set(0,t/2+oy,0);slabM.castShadow=true;slabM.receiveShadow=true;
+    scene.add(slabM);const e=edgesOf(slabM);e.position.y=t/2+oy;scene.add(e);
+
+    // Bottom rebar mesh (visible as cutaway on edge)
+    const sp=Math.max(d.sp||0.15,0.15);
+    const cp=d.cov||0.025;
+    const barY=oy+cp+0.006;
+    const barMat=new THREE.LineBasicMaterial({color:0x1e5a9a,linewidth:1.5});
+    // X bars
+    const nX=Math.floor((Ly-2*cp)/sp)+1;
+    for(let i=0;i<nX;i++){
+      const bz=-Ly/2+cp+i*sp;
+      if(bz>Ly/2-cp)break;
+      const pts=[new THREE.Vector3(-Lx/2+cp,barY,bz),new THREE.Vector3(Lx/2-cp,barY,bz)];
+      scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),barMat));
+    }
+    // Y bars
+    const nY=Math.floor((Lx-2*cp)/sp)+1;
+    for(let i=0;i<nY;i++){
+      const bx=-Lx/2+cp+i*sp;
+      if(bx>Lx/2-cp)break;
+      const pts=[new THREE.Vector3(bx,barY,-Ly/2+cp),new THREE.Vector3(bx,barY,Ly/2-cp)];
+      scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x1e5a9a,linewidth:1,opacity:0.5,transparent:true})));
+    }
+  }
+}
+
+// ── BEAM 3D ──────────────────────────────────────────────────
+function build3DBeam(scene,d){
+  const L=Math.min(d.L,10),bw=d.bw,bh=d.bh;
+  const cnt=Math.min(d.cnt,4);
+  const spacing=cnt>1?Math.min(3,(10/(cnt-1))):0;
+
+  for(let i=0;i<cnt;i++){
+    const bz=(i-(cnt-1)/2)*spacing;
+    // Beam body
+    addBox(scene,L,bh,bw,0,bh/2,bz,M3.conc());
+    // End supports
+    addBox(scene,0.3,bh*1.6,bw+0.1,-L/2,bh*0.8,bz,M3.concDark());
+    addBox(scene,0.3,bh*1.6,bw+0.1,L/2,bh*0.8,bz,M3.concDark());
+
+    const cp=d.cov||0.025,lsp=Math.max(d.lsp||0.175,0.1);
+    // Tension bars (bottom)
+    const botZ=bz-bw/2+cp+0.008;
+    const topZ=bz+bw/2-cp-0.008;
+    const spB=(bw-2*cp)/(Math.max(d.nb,2)-1||1);
+    for(let j=0;j<Math.min(d.nb,4);j++){
+      const bz2=bz-bw/2+cp+j*spB;
+      addBar(scene,0.009,-L/2+cp,cp+0.01,bz2,L/2-cp,cp+0.01,bz2);
+    }
+    // Compression bars (top)
+    for(let j=0;j<Math.min(d.nt,3);j++){
+      const bz2=bz-bw/2+cp+j*(bw-2*cp)/(Math.max(d.nt,2)-1||1);
+      addBar(scene,0.007,-L/2+cp,bh-cp-0.01,bz2,L/2-cp,bh-cp-0.01,bz2);
+    }
+    // Stirrups
+    const lMat=new THREE.LineBasicMaterial({color:0x1e5a9a,linewidth:2});
+    const nLinks=Math.floor(L/lsp);
+    for(let j=0;j<=nLinks;j++){
+      const lx=-L/2+cp+j*lsp;if(lx>L/2-cp)break;
+      const pts=[
+        new THREE.Vector3(lx,cp,bz-bw/2+cp),new THREE.Vector3(lx,cp,bz+bw/2-cp),
+        new THREE.Vector3(lx,bh-cp,bz+bw/2-cp),new THREE.Vector3(lx,bh-cp,bz-bw/2+cp),
+        new THREE.Vector3(lx,cp,bz-bw/2+cp),
+      ];
+      scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),lMat));
+    }
+  }
+}
+
+// ── WALL 3D ──────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════
+// SHARED ARCHITECTURAL ELEMENT BUILDERS
+// ══════════════════════════════════════════════════════════════════
+
+// Window with full frame, sill, mullion, transom and glass panes
+// cx,cy,cz = centre position; facingZ=true → window on Z-axis-normal wall
+function add3DWindow(scene,cx,cy,cz,wW,wH,wt,facingZ=true){
+  const fr=0.055,sd=0.02;
+  const fMat=matPhong('#d8cfc5');
+  const sMat=matPhong('#c0b8b0');
+  const gMat=new THREE.MeshPhongMaterial({color:0x9cc8e0,transparent:true,opacity:0.40,shininess:90,side:THREE.DoubleSide});
+  const fDark=matPhong('#b0a8a0');
+
+  // helper: add a frame piece centred at offset (ox,oy,oz) from window centre
+  function addFr(w,h,d,ox,oy,oz){
+    const m=box(facingZ?w:d, h, facingZ?d:w);
+    m.position.set(cx+(facingZ?ox:oz), cy+oy, cz+(facingZ?oz:ox));
+    m.material=fMat; m.castShadow=true; scene.add(m);
+  }
+  // outer frame
+  addFr(wW,         fr, wt+sd*2,  0, wH/2-fr/2,     0);   // top rail
+  addFr(wW,         fr, wt+sd*2,  0,-wH/2+fr/2,     0);   // bottom rail
+  addFr(fr, wH-fr*2,    wt+sd*2, -wW/2+fr/2, 0,     0);   // left stile
+  addFr(fr, wH-fr*2,    wt+sd*2,  wW/2-fr/2, 0,     0);   // right stile
+  // centre mullion & transom
+  addFr(fr, wH-fr*2,    wt+sd,    0,          0,     0);   // mullion
+  addFr(wW-fr*2, fr,    wt+sd,    0, wH*0.10,        0);   // transom
+
+  // 4 glass panes
+  const pw=(wW-fr*3)/2;
+  const ph1=(wH-fr*2)*0.58, ph2=(wH-fr*2)*0.42;
+  const pMid=wH*0.10;
+  [-1,1].forEach(sx=>{
+    const pgx=sx*(fr/2+pw/2);
+    // upper pane
+    const gu=box(facingZ?pw:0.02, ph1, facingZ?0.02:pw);
+    gu.position.set(cx+(facingZ?pgx:0), cy+pMid/2+ph1/2, cz+(facingZ?0:pgx));
+    gu.material=gMat; scene.add(gu);
+    // lower pane
+    const gl2=box(facingZ?pw:0.02, ph2, facingZ?0.02:pw);
+    gl2.position.set(cx+(facingZ?pgx:0), cy+pMid/2-fr/2-ph2/2, cz+(facingZ?0:pgx));
+    gl2.material=gMat; scene.add(gl2);
+  });
+
+  // projecting sill
+  const sill=box(facingZ?wW+0.10:0.14, fr*0.8, facingZ?0.14:wW+0.10);
+  sill.position.set(cx, cy-wH/2-fr*0.4, cz+(facingZ?0.06:0));
+  sill.material=sMat; scene.add(sill);
+
+  // lintel above
+  const lintel=box(facingZ?wW+0.08:wt+0.04, fr*0.55, facingZ?wt+0.04:wW+0.08);
+  lintel.position.set(cx, cy+wH/2+fr*0.28, cz);
+  lintel.material=fDark; scene.add(lintel);
+}
+
+// Door with frame, 2 raised panels, handle & step
+function add3DDoor(scene,cx,baseY,cz,dW,dH,wt,facingZ=true){
+  const fr=0.07;
+  const doorM=matPhong('#7a4e28');
+  const frameM=matPhong('#d0c8be');
+  const handleM=matPhong('#c8a840');
+  const stepM=matPhong('#bab0a8');
+
+  function addFr(w,h,d,ox,oy,oz){
+    const m=box(facingZ?w:d, h, facingZ?d:w);
+    m.position.set(cx+(facingZ?ox:oz), baseY+oy, cz+(facingZ?oz:ox));
+    m.material=frameM; m.castShadow=true; scene.add(m);
+  }
+  // outer frame (top + 2 sides)
+  addFr(dW+fr*2, fr,     wt+0.06,  0,     dH+fr/2, 0);
+  addFr(fr,      dH+fr,  wt+0.06, -dW/2-fr/2, dH/2, 0);
+  addFr(fr,      dH+fr,  wt+0.06,  dW/2+fr/2, dH/2, 0);
+
+  // door leaf
+  const dl=box(facingZ?dW:0.06, dH, facingZ?0.06:dW);
+  dl.position.set(cx, baseY+dH/2, cz);
+  dl.material=doorM; dl.castShadow=true; scene.add(dl);
+
+  // raised panels
+  const pW=dW*0.72, pOffs=0.016;
+  [[dH*0.72, dH*0.20],[dH*0.29, dH*0.34]].forEach(([pCY,pH])=>{
+    const pm=box(facingZ?pW:pOffs*2, pH, facingZ?pOffs*2:pW);
+    pm.position.set(cx+(facingZ?0:pOffs), baseY+pCY, cz+(facingZ?-pOffs:0));
+    pm.material=matPhong('#6a4020'); scene.add(pm);
+  });
+
+  // handle
+  const hx=cx+(facingZ?dW*0.34:0);
+  const hz=cz+(facingZ?-0.04:dW*0.34);
+  const hm=cyl(0.016,0.016,0.09,8,handleM);
+  hm.position.set(hx, baseY+dH*0.52, hz);
+  hm.rotation.z=Math.PI/2; scene.add(hm);
+  // back plate
+  const bp=box(facingZ?0.03:0.04, 0.14, facingZ?0.04:0.03);
+  bp.position.set(hx+(facingZ?0:0.015), baseY+dH*0.52, hz+(facingZ?0.015:0));
+  bp.material=handleM; scene.add(bp);
+
+  // step
+  const step=box(facingZ?dW+0.32:0.38, 0.065, facingZ?0.38:dW+0.32);
+  step.position.set(cx, baseY-0.032, cz+(facingZ?-0.19:0));
+  step.material=stepM; step.receiveShadow=true; scene.add(step);
+}
+
+// ── WALL 3D with real windows (frames + glass) ───────────────
+function build3DWall(scene,d){
+  const wL=Math.min(d.wL,12),wH=Math.min(d.wH,4.5),wt=d.wt||0.2;
+  const nOp=d.nop||0;
+  const owW=Math.min(d.ow||1,1.2);
+  const owH=Math.min(d.oh||1.2,wH*0.72);
+  const blockH=d.wType&&d.wType.includes('block')?0.2:0.075;
+  const blockL=d.wType&&d.wType.includes('block')?0.4:0.225;
+  const wallMat=M3.wall();
+
+  // Foundation footing
+  addBox(scene,wL+0.2,0.22,wt+0.2,0,-0.11,0,M3.concDark());
+
+  // Wall + openings
+  const openXs=[];
+  for(let i=1;i<=nOp;i++) openXs.push(-wL/2+i*wL/(nOp+1));
+
+  if(nOp===0){
+    addBox(scene,wL,wH,wt,0,wH/2,0,wallMat);
+  }else{
+    let prevX=-wL/2;
+    openXs.forEach(ox=>{
+      const pierW=ox-owW/2-prevX;
+      if(pierW>0.01) addBox(scene,pierW,wH,wt,prevX+pierW/2,wH/2,0,wallMat);
+      const sillH=wH*0.28;
+      addBox(scene,owW,sillH,wt,ox,sillH/2,0,wallMat);
+      const spandH=wH-sillH-owH;
+      if(spandH>0.01) addBox(scene,owW+0.08,spandH,wt+0.04,ox,wH-spandH/2,0,M3.concDark());
+      add3DWindow(scene,ox,sillH+owH/2,0,owW-0.06,owH-0.06,wt,true);
+      prevX=ox+owW/2;
+    });
+    const lastSeg=wL/2-prevX;
+    if(lastSeg>0.01) addBox(scene,lastSeg,wH,wt,prevX+lastSeg/2,wH/2,0,wallMat);
+  }
+
+  // Block course lines
+  const lMat=new THREE.LineBasicMaterial({color:0x8a7568,linewidth:1,opacity:0.45,transparent:true});
+  const nC=Math.ceil(wH/blockH);
+  for(let i=1;i<nC;i++){
+    const ly=i*blockH;
+    scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(-wL/2,ly,wt/2+0.002),new THREE.Vector3(wL/2,ly,wt/2+0.002)
+    ]),lMat));
+  }
+  const nV=Math.ceil(wL/blockL);
+  for(let i=1;i<nV;i++){
+    const lx=-wL/2+i*blockL;
+    scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(lx,0,wt/2+0.002),new THREE.Vector3(lx,wH,wt/2+0.002)
+    ]),lMat));
+  }
+  // DPC line
+  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(-wL/2,wH*0.12,wt/2+0.015),new THREE.Vector3(wL/2,wH*0.12,wt/2+0.015)
+  ]),new THREE.LineBasicMaterial({color:0xc4621a,linewidth:2})));
+}
+
+// ── FULL HOUSE 3D — complete architectural detail ─────────────
+function build3DHouse(scene,d){
+  const L=Math.min(d.L,14), W=Math.min(d.W,10);
+  const st=d.storeys||1, H=d.H||3, wt=0.22;
+  const brooms=d.brooms||2;
+
+  // === FOUNDATION ===
+  addBox(scene,L+0.5,0.28,W+0.5,0,-0.14,0,M3.concDark());
+  [[0,-W/2],[0,W/2]].forEach(([x,z])=> addBox(scene,L+0.3,0.3,0.55,x,-0.15,z,M3.concDark()));
+  [[-L/2,0],[L/2,0]].forEach(([x,z])=> addBox(scene,0.55,0.3,W+0.3,x,-0.15,z,M3.concDark()));
+
+  // === GROUND APRON ===
+  const gnd=box(L+2.5,0.04,W+2.5,new THREE.MeshLambertMaterial({color:0xd0c8b8}));
+  gnd.position.set(0,-0.02,0); gnd.receiveShadow=true; scene.add(gnd);
+
+  // window/door sizes
+  const doorW=0.96, doorH=H*0.57;
+  const winW=1.04, winH=H*0.37, winSillH=H*0.28;
+
+  // === STOREY LOOP ===
+  for(let s=0;s<st;s++){
+    const bY=s*H;
+    const winCY=bY+winSillH+winH/2;
+
+    // Floor slab
+    addBox(scene,L,0.15,W,0,bY+0.075,0,M3.concDark());
+
+    // --- FRONT WALL (z=-W/2) ---
+    // Openings: main door centre + windows either side
+    const frontWinXs = brooms<=1 ? [-L*0.25]
+                     : brooms===2 ? [-L*0.3, L*0.3]
+                     : [-L*0.34, L*0.34];
+    const dX=0; // door centre X
+
+    (function(){
+      let holes=[];
+      if(s===0) holes.push({x:dX,  w:doorW,  h:doorH, isDoor:true});
+      frontWinXs.forEach(wx=>{ if(Math.abs(wx-dX)>doorW) holes.push({x:wx,w:winW,h:winH,isDoor:false}); });
+      holes.sort((a,b)=>a.x-b.x);
+      let prevX=-L/2;
+      holes.forEach(hole=>{
+        const pW=hole.x-hole.w/2-prevX;
+        if(pW>0.01) addBox(scene,pW,H,wt,prevX+pW/2,bY+H/2,-W/2,M3.wall());
+        if(!hole.isDoor){
+          addBox(scene,hole.w,winSillH,wt,hole.x,bY+winSillH/2,-W/2,M3.wall());
+          const abH=H-winSillH-hole.h;
+          if(abH>0.01) addBox(scene,hole.w+0.08,abH,wt+0.04,hole.x,bY+winSillH+hole.h+abH/2,-W/2,M3.concDark());
+          add3DWindow(scene,hole.x,winCY,-W/2,hole.w-0.06,hole.h-0.06,wt,false);
+        }else{
+          const abH=H-hole.h;
+          if(abH>0.01) addBox(scene,hole.w+0.08,abH,wt+0.04,hole.x,bY+hole.h+abH/2,-W/2,M3.concDark());
+          add3DDoor(scene,hole.x,bY,-W/2-0.03,hole.w,hole.h,wt,false);
+        }
+        prevX=hole.x+hole.w/2;
+      });
+      const lastW=L/2-prevX;
+      if(lastW>0.01) addBox(scene,lastW,H,wt,prevX+lastW/2,bY+H/2,-W/2,M3.wall());
+    })();
+
+    // --- REAR WALL (z=+W/2) ---
+    const rearXs = brooms<=2 ? [-L*0.27,L*0.27] : [-L*0.32,0,L*0.32];
+    (function(){
+      let prevX=-L/2;
+      rearXs.forEach(wx=>{
+        const pW=wx-winW/2-prevX;
+        if(pW>0.01) addBox(scene,pW,H,wt,prevX+pW/2,bY+H/2,W/2,M3.wall());
+        addBox(scene,winW,winSillH,wt,wx,bY+winSillH/2,W/2,M3.wall());
+        const abH=H-winSillH-winH;
+        if(abH>0.01) addBox(scene,winW+0.08,abH,wt+0.04,wx,bY+winSillH+winH+abH/2,W/2,M3.concDark());
+        add3DWindow(scene,wx,winCY,W/2,winW-0.06,winH-0.06,wt,false);
+        prevX=wx+winW/2;
+      });
+      const lastW=L/2-prevX;
+      if(lastW>0.01) addBox(scene,lastW,H,wt,prevX+lastW/2,bY+H/2,W/2,M3.wall());
+    })();
+
+    // --- SIDE WALLS (x=±L/2) ---
+    const sideZs = brooms>=3 ? [-W*0.22,W*0.22] : [0];
+    [-L/2,L/2].forEach(xPos=>{
+      let prevZ=-W/2;
+      sideZs.forEach(wz=>{
+        const pW=wz-winW/2-prevZ;
+        if(pW>0.01) addBox(scene,wt,H,pW,xPos,bY+H/2,prevZ+pW/2,M3.wall());
+        addBox(scene,wt,winSillH,winW,xPos,bY+winSillH/2,wz,M3.wall());
+        const abH=H-winSillH-winH;
+        if(abH>0.01) addBox(scene,wt+0.04,abH,winW+0.08,xPos,bY+winSillH+winH+abH/2,wz,M3.concDark());
+        add3DWindow(scene,xPos,winCY,wz,winW-0.06,winH-0.06,wt,true);
+        prevZ=wz+winW/2;
+      });
+      const lastW=W/2-prevZ;
+      if(lastW>0.01) addBox(scene,wt,H,lastW,xPos,bY+H/2,prevZ+lastW/2,M3.wall());
+    });
+
+    // --- COLUMNS at structural grid ---
+    const csX=Math.ceil(L/3), csZ=Math.ceil(W/3);
+    for(let ci=0;ci<=csX;ci++) for(let cj=0;cj<=csZ;cj++)
+      addBox(scene,0.23,H,0.23,-L/2+ci*(L/csX),bY+H/2,-W/2+cj*(W/csZ),M3.concDark());
+
+    // --- INTERNAL PARTITIONS ---
+    const rooms=getRooms(brooms,L,W);
+    const partMat=M3.wallLight();
+    const partH=H*0.97;
+    const drawnP=new Set();
+    rooms.forEach(r=>{
+      // vertical partition (right edge of room)
+      const rx=(-L/2+wt)+(r.x+r.w);
+      const rkV=rx.toFixed(2)+'v';
+      if(!drawnP.has(rkV) && Math.abs(rx-L/2)>0.35 && Math.abs(rx+L/2)>0.35){
+        drawnP.add(rkV);
+        const pZ=(-W/2+wt)+r.y+r.h/2;
+        addBox(scene,wt,partH,r.h-wt*2,rx,bY+partH/2,pZ,partMat);
+        // internal door in each partition
+        const idH=H*0.52, idW=0.82;
+        if(r.h>idW+0.1){
+          const idZ=pZ-r.h/4;
+          add3DDoor(scene,rx,bY,idZ,idW,idH,wt,true);
+        }
+      }
+      // horizontal partition (bottom edge)
+      const rz=(-W/2+wt)+(r.y+r.h);
+      const rkH=rz.toFixed(2)+'h';
+      if(!drawnP.has(rkH) && Math.abs(rz-W/2)>0.35 && Math.abs(rz+W/2)>0.35){
+        drawnP.add(rkH);
+        const pX=(-L/2+wt)+r.x+r.w/2;
+        addBox(scene,r.w-wt*2,partH,wt,pX,bY+partH/2,rz,partMat);
+      }
+    });
+
+    // --- RING BEAMS at top ---
+    const bmY=bY+H-0.18;
+    addBox(scene,L,0.3,0.23,  0,bmY,-W/2+wt/2+0.115,M3.concDark());
+    addBox(scene,L,0.3,0.23,  0,bmY, W/2-wt/2-0.115,M3.concDark());
+    addBox(scene,0.23,0.3,W,  L/2-wt/2-0.115,bmY,0,M3.concDark());
+    addBox(scene,0.23,0.3,W, -L/2+wt/2+0.115,bmY,0,M3.concDark());
+
+    // --- PLINTH BAND ---
+    const plH=0.16;
+    addBox(scene,L+wt*2,plH,wt*1.3, 0,bY+plH/2,-W/2,matPhong('#c8c0b8'));
+    addBox(scene,L+wt*2,plH,wt*1.3, 0,bY+plH/2, W/2,matPhong('#c8c0b8'));
+    addBox(scene,wt*1.3,plH,W+wt*2,-L/2,bY+plH/2,0,matPhong('#c8c0b8'));
+    addBox(scene,wt*1.3,plH,W+wt*2, L/2,bY+plH/2,0,matPhong('#c8c0b8'));
+
+    // --- DPC lines ---
+    const dpcY=bY+H*0.12;
+    const dpcMat=new THREE.LineBasicMaterial({color:0xc4621a,linewidth:2});
+    [[-W/2,true],[W/2,true]].forEach(([z,ax])=>{
+      scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(-L/2,dpcY,z+wt/2*(z<0?-1:1)),
+        new THREE.Vector3( L/2,dpcY,z+wt/2*(z<0?-1:1))
+      ]),dpcMat));
+    });
+  }
+
+  // === ROOF ===
+  const rBase=st*H;
+  const overhang=0.48, ridgeH=W*0.24;
+
+  if(d.roofType==='flat'){
+    addBox(scene,L+0.3,0.2,W+0.3,0,rBase+0.1,0,M3.concDark());
+    // Parapet
+    [[0,-W/2-0.08],[0,W/2+0.08]].forEach(([x,z])=>addBox(scene,L+0.3,0.45,wt,x,rBase+0.42,z,M3.wall()));
+    [[-L/2-0.08,0],[L/2+0.08,0]].forEach(([x,z])=>addBox(scene,wt,0.45,W+0.3,x,rBase+0.42,z,M3.wall()));
+  }else{
+    // Roof slopes
+    const slopeLen=Math.sqrt((W/2+overhang)*(W/2+overhang)+ridgeH*ridgeH);
+    const slopeAng=Math.atan2(ridgeH,W/2+overhang);
+    [-1,1].forEach(side=>{
+      const sm=box(L+overhang*2,0.05,slopeLen,M3.roof());
+      sm.position.set(0,rBase+ridgeH/2,side*(W/4+overhang/2));
+      sm.rotation.x=side*slopeAng; sm.castShadow=true; scene.add(sm);
+      // IBR ribs
+      const ribM=new THREE.LineBasicMaterial({color:0x8a3808,linewidth:1,opacity:0.55,transparent:true});
+      const nR=Math.floor((L+overhang*2)/0.76);
+      for(let ri=0;ri<=nR;ri++){
+        const rx=-L/2-overhang+ri*(L+overhang*2)/nR;
+        scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(rx,rBase,-W/2-overhang),
+          new THREE.Vector3(rx,rBase+ridgeH,0)
+        ]),ribM));
+      }
+    });
+    // Ridge beam
+    addBox(scene,L+overhang*2,0.12,0.14,0,rBase+ridgeH,0,M3.concDark());
+    // Fascia + gutters
+    [[W/2+overhang,-1],[-(W/2+overhang),1]].forEach(([z,dir])=>{
+      addBox(scene,L+overhang*2,0.18,0.04,0,rBase-0.06,z,matPhong('#c0b898'));
+      addBox(scene,L+overhang*2,0.07,0.10,0,rBase-0.19,z,matPhong('#888880'));
+      // downpipes at corners
+      [-L/2+0.1,L/2-0.1].forEach(px=>
+        addCyl(scene,0.04,rBase*0.97,px,rBase/2,z,matPhong('#707070'),8)
+      );
+    });
+
+    // Gable ends
+    if(d.roofType==='gable'){
+      [-L/2-overhang,L/2+overhang].forEach((gx,gi)=>{
+        const gShape=new THREE.Shape();
+        gShape.moveTo(-W/2-overhang,0); gShape.lineTo(W/2+overhang,0);
+        gShape.lineTo(0,ridgeH); gShape.lineTo(-W/2-overhang,0);
+        const gGeo=new THREE.ExtrudeGeometry(gShape,{depth:wt,bevelEnabled:false});
+        const gm=new THREE.Mesh(gGeo,M3.wall());
+        gm.rotation.y=Math.PI/2;
+        gm.position.set(gx+(gi===0?-wt:0),rBase,-W/2-overhang);
+        gm.castShadow=true; scene.add(gm);
+        // Gable vent
+        const gvg=box(0.06,0.38,0.65,new THREE.MeshPhongMaterial({color:0x9cc8e0,transparent:true,opacity:0.38}));
+        gvg.position.set(gx+(gi===0?-wt/2:wt/2),rBase+ridgeH*0.52,0);
+        scene.add(gvg);
+      });
+    }else if(d.roofType==='hip'){
+      [-1,1].forEach(side=>{
+        const gShape=new THREE.Shape();
+        gShape.moveTo(0,0); gShape.lineTo(W/2+overhang,0);
+        gShape.lineTo(0,ridgeH); gShape.lineTo(0,0);
+        const gGeo=new THREE.ExtrudeGeometry(gShape,{depth:0.04,bevelEnabled:false});
+        [1,-1].forEach(flip=>{
+          const ghm=new THREE.Mesh(gGeo,M3.roofLight());
+          ghm.rotation.y=side<0?-Math.PI/2:Math.PI/2;
+          ghm.scale.z=flip;
+          ghm.position.set(side*(L/2+overhang),rBase,flip*(W/2+overhang));
+          scene.add(ghm);
+        });
+      });
+    }
+    // Eave overhangs
+    addBox(scene,L+overhang*2,0.06,0.35, 0,rBase-0.03,-W/2-overhang+0.175,M3.roof());
+    addBox(scene,L+overhang*2,0.06,0.35, 0,rBase-0.03, W/2+overhang-0.175,M3.roof());
+  }
+}
+
+// ── SVG PRIMITIVES ──────────────────────────────────────────────
+const VW=700;
+function svg(h,body){return`<svg width="100%" viewBox="0 0 ${VW} ${h}" xmlns="http://www.w3.org/2000/svg" font-family="'JetBrains Mono',monospace">${body}</svg>`;}
+function bg(w,h){return`<rect width="${w}" height="${h}" fill="white"/>`;}
+function heading(txt,sub){return`<text x="${VW/2}" y="22" text-anchor="middle" dominant-baseline="central" font-size="11" fill="${C.lbl}" font-weight="600">${txt}</text><text x="${VW/2}" y="36" text-anchor="middle" dominant-baseline="central" font-size="8.5" fill="${C.lbl2}">${sub}</text>`;}
+function R(x,y,w,h,fill,stroke,sw=1,rx=0,extra=''){return`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" rx="${rx}" ${extra}/>`;}
+function L(x1,y1,x2,y2,stroke,sw,extra=''){return`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${sw}" ${extra}/>`;}
+function Ci(cx,cy,r,fill,stroke,sw=0.8){return`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;}
+function T(x,y,txt,opts={}){const a=opts.a||'middle',sz=opts.sz||10,cl=opts.cl||C.lbl,fw=opts.fw||'normal';return`<text x="${x}" y="${y}" text-anchor="${a}" dominant-baseline="central" font-size="${sz}" fill="${cl}" font-weight="${fw}">${txt}</text>`;}
+function Poly(pts,fill,stroke,sw=1){return`<polygon points="${pts}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;}
+function hatch(id,ang=45,sp=5,col='#b0a898'){return`<pattern id="${id}" patternUnits="userSpaceOnUse" width="${sp}" height="${sp}" patternTransform="rotate(${ang})"><line x1="0" y1="0" x2="0" y2="${sp}" stroke="${col}" stroke-width="0.6"/></pattern>`;}
+function xhatch(id,sp=6){return`<pattern id="${id}" patternUnits="userSpaceOnUse" width="${sp}" height="${sp}"><line x1="0" y1="0" x2="${sp}" y2="${sp}" stroke="#b0a898" stroke-width="0.5"/><line x1="${sp}" y1="0" x2="0" y2="${sp}" stroke="#b0a898" stroke-width="0.5"/></pattern>`;}
+function north(x,y){return`<circle cx="${x}" cy="${y}" r="13" fill="none" stroke="${C.lbl}" stroke-width="0.8"/>${T(x,y,'N',{sz:10,fw:'600'})}<polygon points="${x},${y-13} ${x-3},${y-5} ${x},${y-7} ${x+3},${y-5}" fill="${C.lbl}"/>`;}
+
+function dimLine(x1,y1,x2,y2,lbl,side='above'){
+  const dx=x2-x1,dy=y2-y1,len=Math.sqrt(dx*dx+dy*dy)||1;
+  const nx=-dy/len,ny=dx/len,off=(side==='above'?-15:15);
+  const ox=nx*off,oy=ny*off,mx=(x1+x2)/2+ox,my=(y1+y2)/2+oy;
+  const ax=dx/len*5,ay=dy/len*5;
+  return[
+    L(x1+ox,y1+oy,x2+ox,y2+oy,C.dim,0.7),
+    L(x1,y1,x1+ox,y1+oy,C.dim,0.5,'stroke-dasharray="3 2"'),
+    L(x2,y2,x2+ox,y2+oy,C.dim,0.5,'stroke-dasharray="3 2"'),
+    `<polygon points="${x1+ox},${y1+oy} ${x1+ox+ax+nx*3},${y1+oy+ay+ny*3} ${x1+ox+ax-nx*3},${y1+oy+ay-ny*3}" fill="${C.dim}"/>`,
+    `<polygon points="${x2+ox},${y2+oy} ${x2+ox-ax+nx*3},${y2+oy-ay+ny*3} ${x2+ox-ax-nx*3},${y2+oy-ay-ny*3}" fill="${C.dim}"/>`,
+    T(mx,my,lbl,{sz:8.5,cl:C.amber,fw:'500'}),
+  ].join('');
+}
+
+function mkLeg(items){
+  return items.map(([fill,stroke,lbl])=>
+    `<div class="li"><div class="ls" style="background:${fill};outline:1px solid ${stroke}"></div>${lbl}</div>`
+  ).join('');
+}
+
+// ════════════════════════════════════════════════════════════════
+// FOUNDATION SKETCHES
+// ════════════════════════════════════════════════════════════════
+function skFndPlan(d){
+  const type=d.fndType||'strip';
+  const runs=type==='pad'?d.pads:d.runs;
+  const sc=Math.min((VW-120)/Math.max(d.L,0.1),(400-110)/Math.max(d.W,0.1),55);
+  const Lp=d.L*sc,Wp=d.W*sc;
+  const PAD=55,H=420;
+  let s=`<defs>${hatch('h45',45,5,C.soilBd)}${xhatch('cx6')}</defs>${bg(VW,H)}`;
+  s+=heading('FOUNDATION — PLAN VIEW',`Type: ${type.toUpperCase()} | L=${d.L}m W=${d.W}m D=${d.D}m`);
+  if(type==='strip'||type==='raft'){
+    const sp=runs>1?(H-PAD*2-70)/(runs-1):0,ox=PAD+30,oy=PAD+50;
+    for(let i=0;i<runs;i++){
+      const y=oy+i*sp;
+      s+=R(ox,y-Wp/2,Lp,Wp,C.concFill,C.conc,1.5);
+      s+=R(ox,y-Wp/2,Lp,Wp,'url(#cx6)','none');
+      s+=L(ox+6,y,ox+Lp-6,y,C.steel,1.5,'stroke-dasharray="5 3"');
+      s+=T(ox+Lp+8,y,`Run ${i+1}`,{sz:8,cl:C.lbl2,a:'start'});
+    }
+    if(type==='raft') s+=R(ox-6,oy-Wp/2-6,Lp+12,(runs>1?sp*(runs-1):0)+Wp+12,'none',C.amber,1,0,'stroke-dasharray="5 3"');
+    s+=dimLine(ox,oy+(runs>1?sp*(runs-1)/2:0)+Wp/2+24,ox+Lp,oy+(runs>1?sp*(runs-1)/2:0)+Wp/2+24,`L = ${d.L.toFixed(2)} m`,'below');
+    s+=dimLine(ox-32,oy-Wp/2,ox-32,oy+Wp/2,`W = ${(d.W*1000).toFixed(0)}mm`,'above');
+  }else{
+    const cols=Math.ceil(Math.sqrt(runs)),rows=Math.ceil(runs/cols);
+    const gx=cols>1?(VW-PAD*2-Lp)/(cols-1):0,gy=rows>1?(H-PAD*2-60-Wp)/(rows-1):0;
+    const ox=PAD+Lp/2,oy=PAD+50+Wp/2;
+    for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
+      if(r*cols+c>=runs)break;
+      const px=ox+c*gx,py=oy+r*gy;
+      s+=R(px-Lp/2,py-Wp/2,Lp,Wp,C.concFill,C.conc,1.5);
+      s+=R(px-Lp/2,py-Wp/2,Lp,Wp,'url(#cx6)','none');
+      s+=L(px-6,py,px+6,py,C.amber,1.5);s+=L(px,py-6,px,py+6,C.amber,1.5);
+      s+=T(px,py,`P${r*cols+c+1}`,{sz:8,cl:C.amber});
+    }
+  }
+  s+=north(VW-35,55);
+  return svg(H,s);
+}
+
+function skFndSection(d){
+  const sc=Math.min(200/Math.max(d.W,0.1),130/Math.max(d.D,0.1),85);
+  const fw=d.W*sc,fd=d.D*sc;
+  const H=460,cx=VW/2,gY=175;
+  const cp=d.cov*sc,barR=Math.max(2.5,d.barD/2*sc*0.45),spP=d.sp*sc;
+  const nB=Math.max(2,Math.floor((fw-2*cp)/spP)+1);
+  let s=`<defs>${hatch('hSec',45,5,C.soilBd)}${xhatch('cxSec')}</defs>${bg(VW,H)}`;
+  s+=heading('FOUNDATION — CROSS SECTION',`W=${(d.W*1000).toFixed(0)}mm × D=${(d.D*1000).toFixed(0)}mm | Cover=${d.cov*1000}mm | Y${d.barD}@${d.sp*1000}mm`);
+  // Soil
+  s+=R(cx-fw/2-65,gY,fw+130,fd+90,C.soilFill,'none');
+  s+=R(cx-fw/2-65,gY,fw+130,fd+90,'url(#hSec)','none');
+  s+=L(cx-fw/2-85,gY,cx+fw/2+85,gY,C.soilBd,2);
+  s+=T(cx+fw/2+92,gY,'G.L.',{sz:8,cl:C.soilBd,a:'start'});
+  // Foundation body
+  s+=R(cx-fw/2,gY,fw,fd,C.concFill,C.conc,2);
+  s+=R(cx-fw/2,gY,fw,fd,'url(#cxSec)','none');
+  // Blinding
+  s+=R(cx-fw/2-12,gY+fd,fw+24,9,C.concLight,C.conc,0.8);
+  s+=T(cx,gY+fd+5,'Blinding 75mm',{sz:7.5,cl:C.conc});
+  // Cover rect
+  s+=R(cx-fw/2+cp,gY+cp,fw-2*cp,fd-2*cp,'none',C.dim,0.7,0,'stroke-dasharray="3 3"');
+  // Rebar
+  const byB=gY+fd-cp-barR,byT=gY+cp+barR*0.7;
+  for(let i=0;i<nB;i++){
+    const bx=cx-fw/2+cp+barR+i*(fw-2*cp-2*barR)/Math.max(nB-1,1);
+    s+=Ci(bx,byB,barR,C.steel,'#fff',0.8);
+    s+=Ci(bx,byT,barR*0.65,C.steel,'#fff',0.6);
+  }
+  // DPC
+  const dpcY=gY+fd*0.28;
+  s+=L(cx-fw/2-55,dpcY,cx+fw/2+55,dpcY,C.amber,1.5,'stroke-dasharray="7 3"');
+  s+=T(cx+fw/2+60,dpcY,'DPC',{sz:8,cl:C.amber,a:'start'});
+  // Wall stub
+  const wW=Math.min(fw*0.38,34);
+  s+=R(cx-wW/2,gY-68,wW,70,C.wallFill,C.wall,1.3);
+  s+=T(cx,gY-34,'Wall',{sz:8,cl:C.wall});
+  // Dims
+  s+=dimLine(cx-fw/2,gY-34,cx+fw/2,gY-34,`W = ${(d.W*1000).toFixed(0)} mm`,'above');
+  s+=dimLine(cx+fw/2+38,gY,cx+fw/2+38,gY+fd,`D = ${(d.D*1000).toFixed(0)} mm`,'below');
+  s+=T(50,gY+fd+75,`Mix ${d.c}:${d.s}:${d.b} | Y${d.barD}@${(d.sp*1000).toFixed(0)}mm c/c | Cover ${d.cov*1000}mm`,{sz:8.5,cl:C.lbl2,a:'start'});
+  return svg(H,s);
+}
+
+
+// ════════════════════════════════════════════════════════════════
+// COLUMN SKETCHES
+// ════════════════════════════════════════════════════════════════
+function skColPlan(d){
+  const cW=d.sh==='circular'?d.dia:d.b,cH=d.sh==='circular'?d.dia:d.h;
+  const sc=Math.min(220/Math.max(cW,0.01),220/Math.max(cH,0.01),90);
+  const bpx=cW*sc,hpx=cH*sc;
+  const H=460,cx=VW/2,cy=H/2+10,cp=d.cov*sc;
+  const barR=Math.max(3,d.mbar/2*sc*0.42);
+  let s=`<defs>${xhatch('cxCP')}</defs>${bg(VW,H)}`;
+  s+=heading('COLUMN — CROSS SECTION (PLAN)',
+    `${d.sh==='circular'?`⌀${(d.dia*1000).toFixed(0)}mm`:`${(d.b*1000).toFixed(0)}×${(d.h*1000).toFixed(0)}mm`} | ${d.cnt} cols | Y${d.mbar}(${d.nm}No.) + R${d.lbar}@${d.lsp*1000}mm`);
+  if(d.sh==='circular'){
+    const Rx=d.dia/2*sc;
+    s+=Ci(cx,cy,Rx,C.concFill,C.conc,2);
+    s+=`<circle cx="${cx}" cy="${cy}" r="${Rx}" fill="url(#cxCP)" stroke="none"/>`;
+    s+=Ci(cx,cy,Rx-cp,'none',C.dim,0.7);
+    s+=Ci(cx,cy,Rx-cp,'none',C.steel,2);
+    const pcd=Rx-cp-barR;
+    for(let i=0;i<d.nm;i++){const a=i/d.nm*2*Math.PI-Math.PI/2;s+=Ci(cx+pcd*Math.cos(a),cy+pcd*Math.sin(a),barR,C.steel,'#fff',0.8);}
+    s+=dimLine(cx-Rx,cy,cx+Rx,cy,`⌀ = ${(d.dia*1000).toFixed(0)} mm`,'above');
+    s+=L(cx,cy-Rx+cp,cx+70,cy-Rx-14,C.dim,0.6,'stroke-dasharray="2 2"');
+    s+=T(cx+75,cy-Rx-14,`cover=${d.cov*1000}mm`,{sz:8,cl:C.dim,a:'start'});
+  }else{
+    s+=R(cx-bpx/2,cy-hpx/2,bpx,hpx,C.concFill,C.conc,2);
+    s+=R(cx-bpx/2,cy-hpx/2,bpx,hpx,'url(#cxCP)','none');
+    s+=R(cx-bpx/2+cp,cy-hpx/2+cp,bpx-2*cp,hpx-2*cp,'none',C.dim,0.7,0,'stroke-dasharray="3 3"');
+    s+=R(cx-bpx/2+cp,cy-hpx/2+cp,bpx-2*cp,hpx-2*cp,'none',C.steel,2);
+    const corners=[[cx-bpx/2+cp+barR,cy-hpx/2+cp+barR],[cx+bpx/2-cp-barR,cy-hpx/2+cp+barR],
+      [cx-bpx/2+cp+barR,cy+hpx/2-cp-barR],[cx+bpx/2-cp-barR,cy+hpx/2-cp-barR]];
+    if(d.nm>4){const ex=d.nm-4;for(let i=0;i<ex;i++){const t=(i+1)/(Math.ceil(ex/2)+1);corners.push([cx-bpx/2+cp+barR+(bpx-2*cp-2*barR)*t,cy-hpx/2+cp+barR]);}}
+    corners.forEach(([bx,by])=>s+=Ci(bx,by,barR,C.steel,'#fff',0.8));
+    s+=dimLine(cx-bpx/2,cy-hpx/2-34,cx+bpx/2,cy-hpx/2-34,`b = ${(d.b*1000).toFixed(0)} mm`,'above');
+    s+=dimLine(cx+bpx/2+36,cy-hpx/2,cx+bpx/2+36,cy+hpx/2,`h = ${(d.h*1000).toFixed(0)} mm`,'below');
+  }
+  s+=Ci(64,H-38,barR,C.steel,'#fff',0.8);
+  s+=T(76,H-38,`Y${d.mbar} main bars (${d.nm} No.)`,{sz:8,cl:C.lbl2,a:'start'});
+  s+=R(216,H-44,18,10,'none',C.steel,2);
+  s+=T(240,H-39,`R${d.lbar} links @ ${d.lsp*1000}mm`,{sz:8,cl:C.lbl2,a:'start'});
+  return svg(H,s);
+}
+
+function skColSection(d){
+  const cW=d.sh==='circular'?d.dia:d.b;
+  const sc=Math.min(130/Math.max(cW,0.01),300/Math.max(d.H,0.1),65);
+  const bpx=cW*sc,hpx=d.H*sc;
+  const H=Math.max(480,hpx+160),vH=H,topY=70,cx=VW/2,cp=d.cov*sc;
+  const barR=Math.max(2.5,d.mbar/2*sc*0.38),lspP=d.lsp*sc,lapP=40*d.mbar/1000*sc;
+  let s=`<defs>${xhatch('cxCS')}</defs>${bg(VW,vH)}`;
+  s+=heading('COLUMN — ELEVATION / SECTION',
+    `H=${d.H}m | ${d.sh==='circular'?`⌀${(d.dia*1000).toFixed(0)}mm`:`${(d.b*1000).toFixed(0)}×${(d.h*1000).toFixed(0)}mm`} | ${d.nm}Y${d.mbar}+R${d.lbar}@${d.lsp*1000}mm`);
+  s+=R(cx-bpx/2,topY,bpx,hpx,C.concFill,C.conc,2);
+  s+=R(cx-bpx/2,topY,bpx,hpx,'url(#cxCS)','none');
+  const bxs=[cx-bpx/2+cp+barR,cx+bpx/2-cp-barR];
+  bxs.forEach(bx=>{
+    s+=L(bx,topY+cp,bx,topY+hpx-cp,C.steel,barR*1.7);
+    s+=Ci(bx,topY+cp,barR,C.steel,'#fff',0.6);
+    s+=Ci(bx,topY+hpx-cp,barR,C.steel,'#fff',0.6);
+    s+=L(bx,topY-lapP,bx,topY,C.steel,barR*1.5,'stroke-dasharray="5 3"');
+  });
+  let ly=topY+cp;while(ly<topY+hpx-cp){s+=L(cx-bpx/2+cp,ly,cx+bpx/2-cp,ly,C.steel,1.4);ly+=lspP;}
+  s+=L(cx-bpx/2-24,topY,cx+bpx/2+24,topY,C.conc,1.5,'stroke-dasharray="8 4"');
+  s+=T(cx+bpx/2+30,topY,'Soffit/slab',{sz:8,cl:C.lbl2,a:'start'});
+  s+=dimLine(cx-bpx/2-46,topY,cx-bpx/2-46,topY+hpx,`H = ${d.H} m`,'above');
+  s+=dimLine(cx-bpx/2,topY+hpx+32,cx+bpx/2,topY+hpx+32,`${(cW*1000).toFixed(0)} mm`,'below');
+  if(lspP>10){
+    s+=L(cx+bpx/2+10,topY+cp,cx+bpx/2+24,topY+cp,C.dim,0.6);
+    s+=L(cx+bpx/2+10,topY+cp+lspP,cx+bpx/2+24,topY+cp+lspP,C.dim,0.6);
+    s+=dimLine(cx+bpx/2+22,topY+cp,cx+bpx/2+22,topY+cp+lspP,`${d.lsp*1000}mm`,'below');
+  }
+  return svg(vH,s);
+}
+
+
+// ════════════════════════════════════════════════════════════════
+// SLAB SKETCHES
+// ════════════════════════════════════════════════════════════════
+function skSlabPlan(d){
+  const sc=Math.min(500/Math.max(d.Lx,0.1),350/Math.max(d.Ly,0.1),55);
+  const pw=d.Lx*sc,ph=d.Ly*sc;
+  const H=460,ox=(VW-pw)/2,oy=(H-ph)/2+12,cp=d.cov*sc,spP=d.sp*sc;
+  let s=`${bg(VW,H)}`;
+  s+=heading('SLAB — PLAN VIEW (REINFORCEMENT LAYOUT)',`${d.Lx}×${d.Ly}m | t=${d.t*1000}mm | Y${d.barD}@${d.sp*1000}mm | ${d.cnt} slab(s)`);
+  s+=R(ox,oy,pw,ph,'#faf8f5',C.conc,2);
+  let y=oy+cp;while(y<=oy+ph-cp){s+=L(ox+cp,y,ox+pw-cp,y,C.steel,1.2,'opacity="0.75"');y+=spP;}
+  let x=ox+cp;while(x<=ox+pw-cp){s+=L(x,oy+cp,x,oy+ph-cp,C.steel,1,'opacity="0.4" stroke-dasharray="5 3"');x+=spP;}
+  s+=R(ox+cp,oy+cp,pw-2*cp,ph-2*cp,'none',C.dim,0.65,0,'stroke-dasharray="3 3"');
+  s+=dimLine(ox,oy-32,ox+pw,oy-32,`Lx = ${d.Lx} m`,'above');
+  s+=dimLine(ox-36,oy,ox-36,oy+ph,`Ly = ${d.Ly} m`,'above');
+  s+=T(ox+pw/2,oy+ph+18,`Bottom (main): Y${d.barD}@${d.sp*1000}mm  ← →  |  Top (dist): - - -`,{sz:8,cl:C.steel});
+  s+=north(VW-38,58);
+  return svg(H,s);
+}
+
+function skSlabSection(d){
+  const sc=Math.min(530/Math.max(d.Lx,0.1),100/Math.max(d.t,0.01),55);
+  const pw=d.Lx*sc,th=d.t*sc;
+  const H=420,ox=(VW-pw)/2,oy=165,cp=d.cov*sc,barR=Math.max(3,d.barD/2*sc*0.58),spP=d.sp*sc;
+  let s=`<defs>${xhatch('cxSS')}</defs>${bg(VW,H)}`;
+  s+=heading('SLAB — CROSS SECTION',`t=${d.t*1000}mm | Y${d.barD}@${d.sp*1000}mm | cover=${d.cov*1000}mm`);
+  s+=R(ox,oy,pw,th,C.concFill,C.conc,2);s+=R(ox,oy,pw,th,'url(#cxSS)','none');
+  let bx=ox+cp;while(bx<=ox+pw-cp){s+=Ci(bx,oy+th-cp-barR,barR,C.steel,'#fff',0.8);bx+=spP;}
+  bx=ox+cp;while(bx<=ox+pw*0.26){s+=Ci(bx,oy+cp+barR,barR*0.75,C.steel,'#fff',0.7);bx+=spP;}
+  bx=ox+pw*0.74;while(bx<=ox+pw-cp){s+=Ci(bx,oy+cp+barR,barR*0.75,C.steel,'#fff',0.7);bx+=spP;}
+  s+=R(ox-20,oy,20,th+24,C.concLight,C.conc,1.3);s+=R(ox+pw,oy,20,th+24,C.concLight,C.conc,1.3);
+  s+=T(ox-10,oy+th+36,'Support',{sz:8,cl:C.conc});s+=T(ox+pw+10,oy+th+36,'Support',{sz:8,cl:C.conc});
+  s+=dimLine(ox,oy-34,ox+pw,oy-34,`Span = ${d.Lx} m`,'above');
+  s+=dimLine(ox+pw+32,oy,ox+pw+32,oy+th,`t = ${d.t*1000} mm`,'below');
+  s+=dimLine(ox-38,oy+th-cp-barR*2,ox-38,oy+th,`c=${d.cov*1000}mm`,'above');
+  const sd=d.Lx/d.t,ok=sd<=26;
+  s+=T(ox,oy+th+58,`L/d ratio = ${sd.toFixed(1)} ${ok?'✓ OK (BS8110 ≤26)':'⚠ Exceeds BS8110 limit of 26'}`,{sz:9,cl:ok?C.teal:C.amber,a:'start'});
+  return svg(H,s);
+}
+
+
+// ════════════════════════════════════════════════════════════════
+// BEAM SKETCHES
+// ════════════════════════════════════════════════════════════════
+function skBeamSection(d){
+  const sc=Math.min(185/Math.max(d.bw,0.01),250/Math.max(d.bh,0.01),82);
+  const bpx=d.bw*sc,hpx=d.bh*sc;
+  const H=490,cx=VW/2,topY=100,cp=d.cov*sc;
+  const barRb=Math.max(3.5,d.bbar/2*sc*0.55),barRt=Math.max(3,d.tbar/2*sc*0.48);
+  let s=`<defs>${xhatch('cxBM')}</defs>${bg(VW,H)}`;
+  s+=heading('BEAM — MID-SPAN CROSS SECTION',
+    `${(d.bw*1000).toFixed(0)}×${(d.bh*1000).toFixed(0)}mm | ${d.nb}Y${d.bbar}(bot)+${d.nt}Y${d.tbar}(top)+R${d.lbar}@${(d.lsp*1000).toFixed(0)}mm`);
+  s+=R(cx-bpx/2,topY,bpx,hpx,C.concFill,C.conc,2);s+=R(cx-bpx/2,topY,bpx,hpx,'url(#cxBM)','none');
+  s+=R(cx-bpx/2+cp,topY+cp,bpx-2*cp,hpx-2*cp,'none',C.steel,2.3);
+  const botSp=(bpx-2*cp-2*barRb)/Math.max(d.nb-1,1);
+  for(let i=0;i<d.nb;i++)s+=Ci(cx-bpx/2+cp+barRb+i*botSp,topY+hpx-cp-barRb,barRb,C.steel,'#fff',0.9);
+  const topSp=(bpx-2*cp-2*barRt)/Math.max(d.nt-1,1);
+  for(let i=0;i<d.nt;i++)s+=Ci(cx-bpx/2+cp+barRt+i*topSp,topY+cp+barRt,barRt,C.steel,'#fff',0.8);
+  const dEffP=d.dEff*sc;
+  s+=L(cx+bpx/2+40,topY,cx+bpx/2+50,topY,C.dim,0.6);
+  s+=L(cx+bpx/2+40,topY+dEffP,cx+bpx/2+50,topY+dEffP,C.dim,0.6);
+  s+=dimLine(cx+bpx/2+46,topY,cx+bpx/2+46,topY+dEffP,`d=${(d.dEff*1000).toFixed(0)}mm`,'below');
+  s+=dimLine(cx-bpx/2,topY-36,cx+bpx/2,topY-36,`b = ${(d.bw*1000).toFixed(0)} mm`,'above');
+  s+=dimLine(cx-bpx/2-42,topY,cx-bpx/2-42,topY+hpx,`h = ${(d.bh*1000).toFixed(0)} mm`,'above');
+  s+=T(cx,topY+hpx+30,`${d.nb}Y${d.bbar} tension (bottom)  +  ${d.nt}Y${d.tbar} compression (top)`,{sz:8.5,cl:C.lbl2});
+  s+=T(cx,topY+hpx+45,`R${d.lbar} stirrups @ ${d.lsp*1000}mm c/c`,{sz:8.5,cl:C.lbl2});
+  const ratio=d.L/d.dEff,ok=ratio<=20;
+  s+=T(cx,topY+hpx+62,`Span/depth = ${d.L}/${(d.dEff*1000).toFixed(0)}mm = ${ratio.toFixed(1)} ${ok?'✓ OK (≤20)':'⚠ Exceeds BS8110 limit of 20'}`,{sz:9,cl:ok?C.teal:C.amber});
+  return svg(H,s);
+}
+
+function skBeamElev(d){
+  const sc=Math.min(560/Math.max(d.L,0.1),200/Math.max(d.bh,0.01),42);
+  const Lp=d.L*sc,hpx=d.bh*sc;
+  const H=400,ox=(VW-Lp)/2,oy=90,cp=d.cov*sc;
+  const barRb=Math.max(2.5,d.bbar/2*sc*0.46),barRt=Math.max(2,d.tbar/2*sc*0.4),lspP=d.lsp*sc;
+  let s=`<defs>${xhatch('cxBE')}</defs>${bg(VW,H)}`;
+  s+=heading('BEAM — LONGITUDINAL ELEVATION',`Span=${d.L}m | ${d.cnt} beams | ${(d.bw*1000).toFixed(0)}×${(d.bh*1000).toFixed(0)}mm`);
+  s+=R(ox,oy,Lp,hpx,C.concFill,C.conc,2);s+=R(ox,oy,Lp,hpx,'url(#cxBE)','none');
+  for(let i=0;i<Math.min(d.nb,3);i++){const by=oy+hpx-cp-barRb-i*barRb*2.7;s+=L(ox+cp,by,ox+Lp-cp,by,C.steel,barRb*1.8);}
+  const curt=Lp*0.25;
+  for(let i=0;i<Math.min(d.nt,2);i++){const by=oy+cp+barRt+i*barRt*2.5;s+=L(ox+cp,by,ox+curt,by,C.steel,barRt*1.4,'stroke-dasharray="6 3"');s+=L(ox+Lp-curt,by,ox+Lp-cp,by,C.steel,barRt*1.4,'stroke-dasharray="6 3"');}
+  let lx=ox+cp;while(lx<=ox+Lp-cp){s+=L(lx,oy+cp,lx,oy+hpx-cp,C.steel,1.4);lx+=lspP;}
+  s+=R(ox-15,oy,15,hpx+24,C.concLight,C.conc,1.3,2);s+=R(ox+Lp,oy,15,hpx+24,C.concLight,C.conc,1.3,2);
+  s+=L(ox-24,oy+hpx+24,ox+Lp+24,oy+hpx+24,C.conc,1.6);
+  s+=dimLine(ox,oy-34,ox+Lp,oy-34,`L = ${d.L} m`,'above');
+  s+=dimLine(ox-44,oy,ox-44,oy+hpx,`h = ${(d.bh*1000).toFixed(0)} mm`,'above');
+  s+=T(ox+Lp/2,oy+hpx+44,`Tension bars (bottom): Y${d.bbar} | Comp. bars (top): Y${d.tbar} dashed | R${d.lbar} stirrups @ ${d.lsp*1000}mm`,{sz:8,cl:C.lbl2});
+  return svg(H,s);
+}
+
+// ════════════════════════════════════════════════════════════════
+// WALL SKETCHES
+// ════════════════════════════════════════════════════════════════
+function skWallPlan(d){
+  const wt=d.wt;
+  const sc=Math.min(560/Math.max(d.wL,0.1),160/Math.max(wt,0.01),52);
+  const Lp=d.wL*sc,tp=wt*sc;
+  const H=380,ox=(VW-Lp)/2,oy=H/2-tp/2;
+  const uW=d.wType.includes('block')?0.4:0.225,uWp=uW*sc;
+  let s=`${bg(VW,H)}`;
+  s+=heading('WALL — HORIZONTAL SECTION (PLAN)',`L=${d.wL}m | t=${(wt*1000).toFixed(0)}mm | ${d.wType.toUpperCase()} | ${d.nop} opening(s)`);
+  s+=R(ox,oy,Lp,tp,C.wallFill,C.wall,2);
+  let ux=ox;while(ux<ox+Lp){s+=R(ux,oy,Math.min(uWp,ox+Lp-ux),tp,'none',C.wall,0.6);ux+=uWp;}
+  if(d.nop>0){const owP=d.ow*sc,oSp=Lp/(d.nop+1);for(let i=1;i<=d.nop;i++){const ox2=ox+i*oSp-owP/2;s+=R(ox2,oy-4,owP,tp+8,'white','white',5);s+=L(ox2,oy,ox2,oy+tp,C.amber,2);s+=L(ox2+owP,oy,ox2+owP,oy+tp,C.amber,2);s+=T((ox2+ox2+owP)/2,oy-14,`${d.ow}m`,{sz:8,cl:C.amber});}}
+  s+=dimLine(ox,oy-32,ox+Lp,oy-32,`L = ${d.wL} m`,'above');
+  s+=dimLine(ox-32,oy,ox-32,oy+tp,`t=${(wt*1000).toFixed(0)}mm`,'above');
+  s+=T(ox,oy+tp+22,`${d.wType.includes('block')?'Hollow block (400×200mm)':'Masonry stone'} | 10mm mortar joints | ${d.nop} opening(s)`,{sz:8.5,cl:C.lbl2,a:'start'});
+  return svg(H,s);
+}
+
+function skWallSection(d){
+  const wt=d.wt;
+  const sc=Math.min(140/Math.max(wt,0.01),300/Math.max(d.wH,0.1),68);
+  const tp=wt*sc,hp=d.wH*sc;
+  const H=Math.max(480,hp+180),cx=VW/2,topY=80;
+  const uH=d.wType.includes('block')?0.2:0.075,uHp=uH*sc;
+  let s=`<defs>${hatch('hW',45,5,C.soilBd)}</defs>${bg(VW,H)}`;
+  s+=heading('WALL — VERTICAL SECTION',`H=${d.wH}m | ${(wt*1000).toFixed(0)}mm | mortar 1:${d.ms} | ${d.nop} opening(s)`);
+  s+=R(cx-tp/2-48,topY+hp,tp+96,58,C.soilFill,'none');s+=R(cx-tp/2-48,topY+hp,tp+96,58,'url(#hW)','none');
+  s+=L(cx-tp/2-64,topY+hp,cx+tp/2+64,topY+hp,C.soilBd,2);s+=T(cx+tp/2+68,topY+hp,'G.L.',{sz:8,cl:C.soilBd,a:'start'});
+  s+=R(cx-tp/2,topY,tp,hp,C.wallFill,C.wall,2);
+  let cy=topY;while(cy<topY+hp){s+=L(cx-tp/2,cy,cx+tp/2,cy,C.wall,0.65);cy+=uHp;}
+  if(d.nop>0){const ohP=d.oh*sc,openY=topY+hp*0.32;s+=R(cx-tp/2-1,openY,tp+2,ohP,'white','white',4);s+=R(cx-tp/2,openY-9,tp,9,C.concLight,C.conc,1);s+=T(cx,openY-4.5,'Lintel',{sz:7.5,cl:C.conc});s+=L(cx-tp/2,openY,cx-tp/2,openY+ohP,C.amber,2);s+=L(cx+tp/2,openY,cx+tp/2,openY+ohP,C.amber,2);s+=dimLine(cx+tp/2+28,openY,cx+tp/2+28,openY+ohP,`${d.oh}m`,'below');}
+  const dpcY=topY+hp-hp*0.13;
+  s+=L(cx-tp/2-32,dpcY,cx+tp/2+32,dpcY,C.amber,1.6,'stroke-dasharray="7 3"');s+=T(cx+tp/2+36,dpcY,'DPC',{sz:8,cl:C.amber,a:'start'});
+  if(d.plF>0){s+=R(cx-tp/2-6,topY,6,hp,'rgba(210,195,180,0.4)',C.conc,0.5,0,'stroke-dasharray="2 2"');s+=R(cx+tp/2,topY,6,hp,'rgba(210,195,180,0.4)',C.conc,0.5,0,'stroke-dasharray="2 2"');s+=T(cx-tp/2-14,topY+hp/2,'Plaster 15mm',{sz:7,cl:C.lbl2,a:'end'});}
+  s+=dimLine(cx-tp/2-54,topY,cx-tp/2-54,topY+hp,`H = ${d.wH} m`,'above');
+  s+=dimLine(cx-tp/2,topY-32,cx+tp/2,topY-32,`t = ${(wt*1000).toFixed(0)} mm`,'above');
+  return svg(H,s);
+}
+
+
+// ════════════════════════════════════════════════════════════════
+// FULL HOUSE SKETCHES
+// ════════════════════════════════════════════════════════════════
+function getRooms(br,L,W){
+  if(br===1)return [{n:'Bedroom',x:0,y:0,w:L*.56,h:W*.55},{n:'Living',x:0,y:W*.55,w:L*.56,h:W*.45},{n:'Kitchen',x:L*.56,y:0,w:L*.44,h:W*.5},{n:'Bath',x:L*.56,y:W*.5,w:L*.44,h:W*.5}];
+  if(br===2)return [{n:'Bedroom 1',x:0,y:0,w:L*.46,h:W*.52},{n:'Bedroom 2',x:0,y:W*.52,w:L*.46,h:W*.48},{n:'Living Room',x:L*.46,y:0,w:L*.54,h:W*.5},{n:'Kitchen',x:L*.46,y:W*.5,w:L*.32,h:W*.5},{n:'WC',x:L*.78,y:W*.5,w:L*.22,h:W*.5}];
+  if(br===3)return [{n:'Master BR',x:0,y:0,w:L*.4,h:W*.46},{n:'Bedroom 2',x:0,y:W*.46,w:L*.4,h:W*.3},{n:'Bedroom 3',x:0,y:W*.76,w:L*.4,h:W*.24},{n:'Living',x:L*.4,y:0,w:L*.6,h:W*.5},{n:'Kitchen',x:L*.4,y:W*.5,w:L*.36,h:W*.5},{n:'Bath',x:L*.76,y:W*.5,w:L*.24,h:W*.28},{n:'WC',x:L*.76,y:W*.78,w:L*.24,h:W*.22}];
+  return [{n:'Master BR',x:0,y:0,w:L*.35,h:W*.46},{n:'BR 2',x:0,y:W*.46,w:L*.35,h:W*.3},{n:'BR 3',x:0,y:W*.76,w:L*.35,h:W*.24},{n:'Living',x:L*.35,y:0,w:L*.4,h:W*.46},{n:'BR 4',x:L*.75,y:0,w:L*.25,h:W*.46},{n:'Kitchen',x:L*.35,y:W*.46,w:L*.35,h:W*.3},{n:'Dining',x:L*.35,y:W*.76,w:L*.35,h:W*.24},{n:'Bath',x:L*.7,y:W*.46,w:L*.3,h:W*.54}];
+}
+
+function skHousePlan(d){
+  const sc=Math.min(500/Math.max(d.L,0.1),380/Math.max(d.W,0.1),50);
+  const Lp=d.L*sc,Wp=d.W*sc;
+  const H=500,ox=(VW-Lp)/2,oy=(H-Wp)/2+8,wt=9;
+  let s=`${bg(VW,H)}`;
+  s+=heading('HOUSE — FLOOR PLAN',`${d.L}m × ${d.W}m | ${d.brooms}BR | ${d.storeys} Storey`);
+  s+=R(ox,oy,Lp,Wp,'#faf8f5',C.wall,2.3);
+  s+=R(ox,oy,Lp,wt,C.wallFill,C.wall,0.5);s+=R(ox,oy+Wp-wt,Lp,wt,C.wallFill,C.wall,0.5);
+  s+=R(ox,oy,wt,Wp,C.wallFill,C.wall,0.5);s+=R(ox+Lp-wt,oy,wt,Wp,C.wallFill,C.wall,0.5);
+  getRooms(d.brooms,d.L,d.W).forEach(r=>{
+    const rx=ox+wt+r.x*sc,ry=oy+wt+r.y*sc,rw=r.w*sc-wt,rh=r.h*sc-wt;
+    s+=R(rx,ry,rw,rh,'none',C.wall,0.9,0,'stroke-dasharray="4 2"');
+    s+=T(rx+rw/2,ry+rh/2,r.n,{sz:8.5,cl:C.lbl2});
+    s+=T(rx+rw/2,ry+rh/2+13,`${r.w.toFixed(1)}×${r.h.toFixed(1)}m`,{sz:7.5,cl:C.lbl3});
+  });
+  const dg=Wp*0.1;
+  s+=R(ox+Lp/2-dg/2,oy+Wp-wt-1,dg,wt+2,'#faf8f5','none');
+  s+=L(ox+Lp/2-dg/2,oy+Wp,ox+Lp/2+dg/2,oy+Wp,C.amber,2);
+  s+=`<path d="M${ox+Lp/2-dg/2},${oy+Wp-wt} a${dg},${dg} 0 0,1 ${dg},0" fill="none" stroke="${C.amber}" stroke-width="0.9" stroke-dasharray="3 2"/>`;
+  const csX=d.L/Math.ceil(d.L/3),csY=d.W/Math.ceil(d.W/3);
+  for(let cx=0;cx<=d.L+.01;cx+=csX) for(let cy=0;cy<=d.W+.01;cy+=csY) s+=R(ox+cx*sc-4,oy+cy*sc-4,8,8,C.concLight,C.conc,1.3);
+  s+=dimLine(ox,oy-32,ox+Lp,oy-32,`${d.L} m`,'above');
+  s+=dimLine(ox-36,oy,ox-36,oy+Wp,`${d.W} m`,'above');
+  s+=north(VW-38,60);
+  return svg(H,s);
+}
+
+function skHouseSection(d){
+  const sc=Math.min(540/Math.max(d.L,0.1),200/Math.max(d.H*d.storeys+2,0.1),40);
+  const Lp=d.L*sc,stH=d.H*sc;
+  const H=520,ox=(VW-Lp)/2,gY=415,wt=11,cW=Math.max(9,0.23*sc);
+  let s=`<defs>${hatch('hHS',45,5,C.soilBd)}${xhatch('cxHS')}</defs>${bg(VW,H)}`;
+  s+=heading('HOUSE — LONGITUDINAL SECTION A-A',`${d.L}m × ${d.storeys} storey × ${d.H}m floor height | ${d.roofType.toUpperCase()} roof`);
+  s+=R(ox-32,gY,Lp+64,58,C.soilFill,'none');s+=R(ox-32,gY,Lp+64,58,'url(#hHS)','none');
+  s+=L(ox-44,gY,ox+Lp+44,gY,C.soilBd,2);s+=T(ox+Lp+48,gY,'G.L.',{sz:8,cl:C.soilBd,a:'start'});
+  s+=R(ox-14,gY,Lp+28,19,C.concFill,C.conc,1.6);s+=R(ox-14,gY,Lp+28,19,'url(#cxHS)','none');
+  for(let st=0;st<d.storeys;st++){
+    const flY=gY-stH*(st+1);
+    s+=R(ox,flY,Lp,11,C.concFill,C.conc,1.3);s+=R(ox,flY,Lp,11,'url(#cxHS)','none');
+    s+=R(ox,flY+11,wt,stH-11,C.wallFill,C.wall,1.3);s+=R(ox+Lp-wt,flY+11,wt,stH-11,C.wallFill,C.wall,1.3);
+    const csx=d.L/Math.ceil(d.L/3);let cx=csx;
+    while(cx<d.L-.1){s+=R(ox+cx*sc-cW/2,flY+11,cW,stH-11,C.concLight,C.conc,1);cx+=csx;}
+    s+=R(ox,flY,Lp,20,C.concFill,C.conc,1.6);
+    const ww=Lp*0.12,wh=stH*0.35;
+    s+=R(ox+wt,flY+stH*0.27,ww,wh,'#d4ecfa',C.steel,0.9,1);s+=L(ox+wt+ww/2,flY+stH*0.27,ox+wt+ww/2,flY+stH*0.27+wh,C.steel,0.5);
+    s+=R(ox+Lp-wt-ww,flY+stH*0.27,ww,wh,'#d4ecfa',C.steel,0.9,1);
+    if(st===0){const dw=Lp*0.1,dh=stH*0.52,dx=ox+Lp*0.44;s+=R(dx,flY+stH-dh+11,dw,dh-11,'#ede8e0',C.wall,1.2,1);}
+    s+=T(ox+Lp+10,flY+stH/2,st===0?'G.F.':st===1?'1st F':'2nd F',{sz:8.5,cl:C.lbl2,a:'start'});
+    s+=dimLine(ox-46,flY,ox-46,flY+stH,`${d.H}m`,'above');
+  }
+  const rby=gY-stH*d.storeys,ridH=Lp*0.19,ridX=ox+Lp/2;
+  if(d.roofType==='gable'||d.roofType==='hip'){
+    s+=Poly(`${ox-7},${rby} ${ridX},${rby-ridH} ${ox+Lp+7},${rby}`,C.roofFill,C.roof,2);
+    for(let i=1;i<5;i++){const t=i/5;s+=L(ox-7+t*(ridX-ox+7),rby-t*ridH,ridX,rby-ridH,C.roof,0.5,'opacity="0.4"');s+=L(ridX,rby-ridH,ridX+t*(ox+Lp+7-ridX),rby-t*ridH,C.roof,0.5,'opacity="0.4"');}
+    s+=T(ridX,rby-ridH-15,`${d.roofType.toUpperCase()} ROOF (IBR)`,{sz:8,cl:C.roof});
+  }else{s+=R(ox-7,rby-15,Lp+14,15,C.concFill,C.conc,1.6);s+=T(ox+Lp/2,rby-7,'FLAT RC SLAB ROOF',{sz:8,cl:C.conc});}
+  s+=dimLine(ox,gY+36,ox+Lp,gY+36,`L = ${d.L} m`,'below');
+  return svg(H,s);
+}
+
+</script>
+</body>
+</html>
